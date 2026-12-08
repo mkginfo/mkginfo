@@ -1,82 +1,144 @@
 
-<div id="header" align="center">
-  <img src="https://media.giphy.com/media/QssGEmpkyEOhBCb7e1/giphy.gif" width="100"/>
-</div>
 
-<div id="badges" align="center">
-  <a href="https://www.linkedin.com/in/mkglooks/" target="_blank">
-    <img src="https://img.shields.io/badge/LinkedIn-blue?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn Badge"/>
-  </a>
-</div>
-<div id="badges" align="center">
-  <img src="https://komarev.com/ghpvc/?username=mkginfo&style=flat-square&color=blue" alt=""/>
-</div>
+\<div align="center">
 
-<h1 align="center">Hi 👋, I'm Mohit Kumar Gupta</h1>
-<h3 align="center">A passionate Frontend developer</h3>
+# 👋 Hi, I'm Mohit Kumar Gupta
 
+### Lead Frontend Engineer · Frontend Architect · Technology Enthusiast
 
-<img align="center" src="https://media.giphy.com/media/RbDKaczqWovIugyJmW/giphy.gif" width="300">
+**Building scalable digital experiences through architecture, engineering and innovation.**
 
-### :man_technologist: About Me:
+\<a href="[https://www.linkedin.com/in/mkglooks/](https://www.linkedin.com/in/mkglooks/)">   \<img src="[https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge\&logo=linkedin)" /> \</a> \<a href="[https://github.com/mkginfo](https://github.com/mkginfo)">   \<img src="[https://img.shields.io/badge/GitHub-mkginfo-181717?style=for-the-badge&logo=github](https://img.shields.io/badge/GitHub-mkginfo-181717?style=for-the-badge\&logo=github)" /> \</a>
 
-I am a Lead Frontend Developer <img src="https://media.giphy.com/media/WUlplcMpOCEmTGBtBW/giphy.gif" width="30"> from India.
-- <img src="https://github.com/rudrabarad/rudrabarad/blob/master/Assets/Developer.gif" width="30px"> A **Technophile**  and a **Design Enthusiast** <img src="https://github.com/rudrabarad/rudrabarad/blob/master/Assets/Designer.gif" width="30px">, who is obsessed with the idea of improving himself and explore various things.
-- 🔎 I’m open to a new challenge as a Lead Frontend Developer role.
-- 🌱 I’m currently expanding my knowledge with new technologies such as NodeJS, Express, Database and others.
-- ⚡ In my free time, I watch movies and read tech articles.
+\<img src="[https://komarev.com/ghpvc/?username=mkginfo&style=flat-square&color=blueviolet&label=PROFILE+VIEWS](https://komarev.com/ghpvc/?username=mkginfo\&style=flat-square\&color=blueviolet\&label=PROFILE+VIEWS)" />
+
+\</div>
 
 ---
 
-### :hammer_and_wrench: Languages and Tools :
+## 🚀 Beyond Writing Code
 
-<div>
-  <img src="https://github.com/devicons/devicon/blob/master/icons/javascript/javascript-original.svg" title="JavaScript" alt="JavaScript" width="40" height="40"/>&nbsp;
-  <img src="https://github.com/devicons/devicon/blob/master/icons/typescript/typescript-original.svg" title="TypeScript" alt="TypeScript" width="40" height="40"/>&nbsp;
-  <img src="https://github.com/devicons/devicon/blob/master/icons/angularjs/angularjs-plain.svg" title="Angularjs" alt="Angular" width="40" height="40"/>&nbsp;
-    <img src="https://github.com/devicons/devicon/blob/master/icons/react/react-original-wordmark.svg" title="React" alt="React" width="40" height="40"/>&nbsp;
-    <img src="https://github.com/devicons/devicon/blob/master/icons/vuejs/vuejs-original.svg" title="Vue" alt="Vue" width="40" height="40"/>&nbsp;
-  <img src="https://github.com/devicons/devicon/blob/master/icons/redux/redux-original.svg" title="Redux" alt="Redux " width="40" height="40"/>&nbsp;
-   <img src="https://github.com/devicons/devicon/blob/master/icons/nodejs/nodejs-plain-wordmark.svg" title="NodeJS" alt="NodeJS" width="40" height="40"/>&nbsp;
-  <img src="https://github.com/devicons/devicon/blob/master/icons/css3/css3-plain-wordmark.svg"  title="CSS3" alt="CSS" width="40" height="40"/>&nbsp;
-  <img src="https://github.com/devicons/devicon/blob/master/icons/sass/sass-original.svg"  title="Sass" alt="Sass" width="40" height="40"/>&nbsp;
-  <img src="https://github.com/devicons/devicon/blob/master/icons/html5/html5-original.svg" title="HTML5" alt="HTML" width="40" height="40"/>&nbsp;
-   <img src="https://github.com/devicons/devicon/blob/master/icons/materialui/materialui-original.svg" title="Material UI" alt="Material UI" width="40" height="40"/>&nbsp;
-  <img src="https://github.com/devicons/devicon/blob/master/icons/bootstrap/bootstrap-original.svg" title="Material UI" alt="Material UI" width="40" height="40"/>&nbsp;
-   <img src="https://github.com/devicons/devicon/blob/master/icons/figma/figma-original.svg" title="Figma" alt="Figma" width="40" height="40"/>&nbsp;
-</div>
+I'm a **Lead Frontend Engineer** with 14+ years of experience designing and building scalable, accessible and high-performance digital experiences.
+
+My journey spans enterprise applications, banking and financial services, aviation and complex digital platforms.
+
+I enjoy working at the intersection of **frontend engineering, software architecture, user experience and emerging technologies**.
+
+For me, great frontend engineering isn't just about making interfaces work. It's about creating solutions that are scalable, maintainable, accessible and enjoyable to use.
+
+```typescript
+const mohit = {
+  role: "Lead Frontend Engineer",
+  experience: "14+ years",
+  focus: [
+    "Frontend Architecture",
+    "Scalable Enterprise Applications",
+    "Micro Frontends & Monorepos",
+    "Design Systems",
+    "Web Accessibility",
+    "AI-Assisted Engineering"
+  ],
+  mindset: "Think architecturally. Build collaboratively. Innovate continuously.",
+  currentlyExploring: [
+    "AI-powered development",
+    "GitHub Copilot Agents & Skills",
+    "Frontend Architecture Evolution"
+  ]
+};
+```
+
+## 🧠 Engineering & Architecture
+
+I believe in building frontend ecosystems rather than isolated applications.
+
+| Area                 | Expertise & Interests                               |
+| -------------------- | --------------------------------------------------- |
+| Frontend Engineering | Angular, TypeScript, JavaScript, React              |
+| Architecture         | Micro Frontends, Nx Monorepos, Modular Architecture |
+| UI Engineering       | Design Systems, Component Libraries, Reusable UI    |
+| Web Technologies     | HTML5, CSS3, SCSS, Responsive Design                |
+| State Management     | NgRx, Redux, Angular Signals                        |
+| Accessibility        | WCAG 2.1 / 2.2, Inclusive Design                    |
+| Developer Experience | Nx, CI/CD, Code Quality, Automation                 |
+| AI & Innovation      | GitHub Copilot, AI Agents, Prompt Engineering       |
+
+## 🛠️ My Technology Universe
+
+\<div align="center">
+
+### Frontend
+
+\<img src="[https://skillicons.dev/icons?i=angular,typescript,javascript,react,vue,html,css,sass](https://skillicons.dev/icons?i=angular,typescript,javascript,react,vue,html,css,sass)" />
+
+### Architecture & Tools
+
+\<img src="[https://skillicons.dev/icons?i=nx,nodejs,redux,git,github,figma,vscode](https://skillicons.dev/icons?i=nx,nodejs,redux,git,github,figma,vscode)" />
+
+### Continuous Learning
+
+\<img src="[https://skillicons.dev/icons?i=python,docker,azure](https://skillicons.dev/icons?i=python,docker,azure)" />
+
+\</div>
+
+## 🤖 Exploring the AI Frontier
+
+Technology is evolving, and I'm particularly interested in how AI can transform the way we design, develop and deliver software.
+
+Some areas I'm exploring:
+
+- **AI-assisted engineering:** Using AI to accelerate development while maintaining engineering standards.
+- **Intelligent code reuse:** Discovering reusable components, services and business logic across large codebases.
+- **AI-powered developer experience:** Exploring GitHub Copilot agents, skills, prompts and automation.
+- **Architecture intelligence:** Using AI to understand complex applications and support architectural decisions.
+- **Beyond traditional development:** Exploring how AI can connect frontend, backend, mobile and design workflows.
+
+My philosophy: **AI should amplify engineering capabilities, not replace engineering thinking.**
+
+## 💡 My Engineering Principles
+
+\<div align="center">
+
+| 🏗️ Architecture |   ♿ Accessibility   |       ⚡ Performance       |
+| :--------------: | :-----------------: | :-----------------------: |
+|  Build for scale | Design for everyone | Every millisecond matters |
+
+|   🧩 Reusability  | 🤝 Collaboration |     🚀 Innovation    |
+| :---------------: | :--------------: | :------------------: |
+| Avoid reinventing |  Better together | Never stop exploring |
+
+\</div>
+
+## 📊 GitHub Insights
+
+\<div align="center">
+
+\<img height="165" src="[https://github-readme-stats.vercel.app/api?username=mkginfo&show_icons=true&theme=tokyonight&hide_border=true&count_private=true](https://github-readme-stats.vercel.app/api?username=mkginfo\&show_icons=true\&theme=tokyonight\&hide_border=true\&count_private=true)" />
+
+\<img height="165" src="[https://github-readme-stats.vercel.app/api/top-langs/?username=mkginfo&layout=compact&theme=tokyonight&hide_border=true](https://github-readme-stats.vercel.app/api/top-langs/?username=mkginfo\&layout=compact\&theme=tokyonight\&hide_border=true)" />
+
+\<img width="70%" src="[https://github-readme-streak-stats.herokuapp.com/?user=mkginfo&theme=tokyonight&hide_border=true](https://github-readme-streak-stats.herokuapp.com/?user=mkginfo\&theme=tokyonight\&hide_border=true)" />
+
+\</div>
+
+## 🌱 Beyond Technology
+
+When I'm not engineering digital experiences, I enjoy:
+
+- 🎬 Watching movies and exploring creative storytelling.
+- 📖 Reading technology articles and discovering new ideas.
+- 🧪 Experimenting with emerging technologies.
+- 💡 Thinking about better ways to solve everyday engineering problems.
 
 ---
 
-### :fire: My Stats :
+\<div align="center">
 
-[![Top Langs](https://github-readme-stats.vercel.app/api/top-langs/?username=mkginfo&layout=compact&theme=vision-friendly-dark)](https://github.com/anuraghazra/github-readme-stats)
+### "Great software is engineered. Exceptional experiences are thoughtfully designed."
 
-[![GitHub Streak](http://github-readme-streak-stats.herokuapp.com?user=mkginfo&theme=dark&background=000000)](https://git.io/streak-stats)
+**Think Big · Engineer Smart · Build Better**
 
+\<img src="[https://media.giphy.com/media/QssGEmpkyEOhBCb7e1/giphy.gif](https://media.giphy.com/media/QssGEmpkyEOhBCb7e1/giphy.gif)" width="45" />
 
-<details>	
-  <summary><b>GitHub Stats</b></summary>
-<img width="52%" src="https://github-readme-stats.vercel.app/api?username=mkginfo&count_private=true&show_icons=truehow_icons=true&hide_border=true" />
-<img width="48%" src="https://github-readme-streak-stats.herokuapp.com?user=mkginfo&hide_border=true&dates=478AF0&ring=478AF0&fire=DD2727&currStreakLabel=DD2727"/>  <br>
-  
-Some Advance Stats about my GitHub Profile - https://gitstats.me/mkginfo<br>
-  
-![Metrics](https://metrics.lecoq.io/mkginfo?template=classic&isocalendar=1&languages=1&followup=1&lines=1&achievements=1&notable=1&pagespeed=1&isocalendar.duration=half-year&languages.limit=8&languages.sections=most-used&languages.colors=github&languages.threshold=0%25&languages.indepth=false&languages.analysis.timeout=15&languages.categories=markup%2C%20programming&languages.recent.categories=markup%2C%20programming&languages.recent.load=300&languages.recent.days=14&followup.sections=repositories&achievements.threshold=C&achievements.secrets=true&achievements.display=detailed&achievements.limit=0&notable.from=organization&notable.repositories=false&pagespeed.url=.user.website&pagespeed.detailed=false&pagespeed.screenshot=false&config.timezone=Asia%2FCalcutta)
-  
-</details>
+*Always curious. Always building. Always learning.*
 
-<!--
-**mkginfo/mkginfo** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
-
-Here are some ideas to get you started:
-
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+\</div>
