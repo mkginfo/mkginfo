@@ -1,6 +1,5 @@
-
-
-\<div align="center">
+ 
+<div align="center">
 
 # 👋 Hi, I'm Mohit Kumar Gupta
 
@@ -8,11 +7,16 @@
 
 **Building scalable digital experiences through architecture, engineering and innovation.**
 
-\<a href="[https://www.linkedin.com/in/mkglooks/](https://www.linkedin.com/in/mkglooks/)">   \<img src="[https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge\&logo=linkedin)" /> \</a> \<a href="[https://github.com/mkginfo](https://github.com/mkginfo)">   \<img src="[https://img.shields.io/badge/GitHub-mkginfo-181717?style=for-the-badge&logo=github](https://img.shields.io/badge/GitHub-mkginfo-181717?style=for-the-badge\&logo=github)" /> \</a>
+<a href="https://www.linkedin.com/in/mkglooks/">
+  <img src="https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin" />
+</a>
+<a href="https://github.com/mkginfo">
+  <img src="https://img.shields.io/badge/GitHub-mkginfo-181717?style=for-the-badge&logo=github" />
+</a>
 
-\<img src="[https://komarev.com/ghpvc/?username=mkginfo&style=flat-square&color=blueviolet&label=PROFILE+VIEWS](https://komarev.com/ghpvc/?username=mkginfo\&style=flat-square\&color=blueviolet\&label=PROFILE+VIEWS)" />
+<img src="https://komarev.com/ghpvc/?username=mkginfo&style=flat-square&color=blueviolet&label=PROFILE+VIEWS" />
 
-\</div>
+</div>
 
 ---
 
@@ -51,34 +55,34 @@ const mohit = {
 
 I believe in building frontend ecosystems rather than isolated applications.
 
-| Area                 | Expertise & Interests                               |
-| -------------------- | --------------------------------------------------- |
-| Frontend Engineering | Angular, TypeScript, JavaScript, React              |
-| Architecture         | Micro Frontends, Nx Monorepos, Modular Architecture |
-| UI Engineering       | Design Systems, Component Libraries, Reusable UI    |
-| Web Technologies     | HTML5, CSS3, SCSS, Responsive Design                |
-| State Management     | NgRx, Redux, Angular Signals                        |
-| Accessibility        | WCAG 2.1 / 2.2, Inclusive Design                    |
-| Developer Experience | Nx, CI/CD, Code Quality, Automation                 |
-| AI & Innovation      | GitHub Copilot, AI Agents, Prompt Engineering       |
+| Area | Expertise & Interests |
+|---|---|
+| Frontend Engineering | Angular, TypeScript, JavaScript, React |
+| Architecture | Micro Frontends, Nx Monorepos, Modular Architecture |
+| UI Engineering | Design Systems, Component Libraries, Reusable UI |
+| Web Technologies | HTML5, CSS3, SCSS, Responsive Design |
+| State Management | NgRx, Redux, Angular Signals |
+| Accessibility | WCAG 2.1 / 2.2, Inclusive Design |
+| Developer Experience | Nx, CI/CD, Code Quality, Automation |
+| AI & Innovation | GitHub Copilot, AI Agents, Prompt Engineering |
 
 ## 🛠️ My Technology Universe
 
-\<div align="center">
+<div align="center">
 
 ### Frontend
 
-\<img src="[https://skillicons.dev/icons?i=angular,typescript,javascript,react,vue,html,css,sass](https://skillicons.dev/icons?i=angular,typescript,javascript,react,vue,html,css,sass)" />
+<img src="https://skillicons.dev/icons?i=angular,typescript,javascript,react,vue,html,css,sass" />
 
 ### Architecture & Tools
 
-\<img src="[https://skillicons.dev/icons?i=nx,nodejs,redux,git,github,figma,vscode](https://skillicons.dev/icons?i=nx,nodejs,redux,git,github,figma,vscode)" />
+<img src="https://skillicons.dev/icons?i=nx,nodejs,redux,git,github,figma,vscode" />
 
 ### Continuous Learning
 
-\<img src="[https://skillicons.dev/icons?i=python,docker,azure](https://skillicons.dev/icons?i=python,docker,azure)" />
+<img src="https://skillicons.dev/icons?i=python,docker,azure" />
 
-\</div>
+</div>
 
 ## 🤖 Exploring the AI Frontier
 
@@ -96,29 +100,29 @@ My philosophy: **AI should amplify engineering capabilities, not replace enginee
 
 ## 💡 My Engineering Principles
 
-\<div align="center">
+<div align="center">
 
-| 🏗️ Architecture |   ♿ Accessibility   |       ⚡ Performance       |
-| :--------------: | :-----------------: | :-----------------------: |
-|  Build for scale | Design for everyone | Every millisecond matters |
+| 🏗️ Architecture | ♿ Accessibility | ⚡ Performance |
+|:---:|:---:|:---:|
+| Build for scale | Design for everyone | Every millisecond matters |
 
-|   🧩 Reusability  | 🤝 Collaboration |     🚀 Innovation    |
-| :---------------: | :--------------: | :------------------: |
-| Avoid reinventing |  Better together | Never stop exploring |
+| 🧩 Reusability | 🤝 Collaboration | 🚀 Innovation |
+|:---:|:---:|:---:|
+| Avoid reinventing | Better together | Never stop exploring |
 
-\</div>
+</div>
 
 ## 📊 GitHub Insights
 
-\<div align="center">
+<div align="center">
 
-\<img height="165" src="[https://github-readme-stats.vercel.app/api?username=mkginfo&show_icons=true&theme=tokyonight&hide_border=true&count_private=true](https://github-readme-stats.vercel.app/api?username=mkginfo\&show_icons=true\&theme=tokyonight\&hide_border=true\&count_private=true)" />
+<img height="165" src="https://github-readme-stats.vercel.app/api?username=mkginfo&show_icons=true&theme=tokyonight&hide_border=true&count_private=true" />
 
-\<img height="165" src="[https://github-readme-stats.vercel.app/api/top-langs/?username=mkginfo&layout=compact&theme=tokyonight&hide_border=true](https://github-readme-stats.vercel.app/api/top-langs/?username=mkginfo\&layout=compact\&theme=tokyonight\&hide_border=true)" />
+<img height="165" src="https://github-readme-stats.vercel.app/api/top-langs/?username=mkginfo&layout=compact&theme=tokyonight&hide_border=true" />
 
-\<img width="70%" src="[https://github-readme-streak-stats.herokuapp.com/?user=mkginfo&theme=tokyonight&hide_border=true](https://github-readme-streak-stats.herokuapp.com/?user=mkginfo\&theme=tokyonight\&hide_border=true)" />
+<img width="70%" src="https://github-readme-streak-stats.herokuapp.com/?user=mkginfo&theme=tokyonight&hide_border=true" />
 
-\</div>
+</div>
 
 ## 🌱 Beyond Technology
 
@@ -131,14 +135,14 @@ When I'm not engineering digital experiences, I enjoy:
 
 ---
 
-\<div align="center">
+<div align="center">
 
 ### "Great software is engineered. Exceptional experiences are thoughtfully designed."
 
 **Think Big · Engineer Smart · Build Better**
 
-\<img src="[https://media.giphy.com/media/QssGEmpkyEOhBCb7e1/giphy.gif](https://media.giphy.com/media/QssGEmpkyEOhBCb7e1/giphy.gif)" width="45" />
+<img src="https://media.giphy.com/media/QssGEmpkyEOhBCb7e1/giphy.gif" width="45" />
 
 *Always curious. Always building. Always learning.*
 
-\</div>
+</div>
