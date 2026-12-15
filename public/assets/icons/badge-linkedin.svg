@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="138" height="28" viewBox="0 0 138 28">
+  <defs>
+    <linearGradient id="b" x2="0" y2="100%">
+      <stop offset="0" stop-color="#bbb" stop-opacity=".1"/>
+      <stop offset="1" stop-opacity=".1"/>
+    </linearGradient>
+    <mask id="a">
+      <rect width="138" height="28" rx="4" fill="#fff"/>
+    </mask>
+  </defs>
+  <g mask="url(#a)">
+    <rect width="72" height="28" fill="#181717"/>
+    <rect x="72" width="66" height="28" fill="#0A66C2"/>
+    <rect width="138" height="28" fill="url(#b)"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-weight="700" font-size="11">
+    <path fill="#0A66C2" d="M14 8h3v12h-3zm1.5-5.5a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5zM20 12h3v1.7h.04c.42-.8 1.45-1.7 2.96-1.7 3.17 0 3.75 2.1 3.75 4.8V20h-3v-4.5c0-1.1-.02-2.5-1.5-2.5s-1.75 1.2-1.75 2.4V20h-3V12z"/>
+    <text x="49" y="18" fill="#fff">LinkedIn</text>
+    <text x="105" y="18" fill="#fff">Connect</text>
+  </g>
+</svg>

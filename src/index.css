@@ -1,0 +1,408 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #05050a;
+    color: #f1f5f9;
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+}
+
+@keyframes cyberGridScroll {
+  0% {
+    background-position: 0 0, 0 0;
+  }
+  100% {
+    background-position: 0 48px, 0 48px;
+  }
+}
+
+@keyframes orbitSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbitReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes counterOrbitSlow {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes counterOrbitReverse {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes corePulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+.cyber-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(0, 240, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(176, 38, 255, 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+  animation: cyberGridScroll 18s linear infinite;
+}
+
+.orbit-ring-slow {
+  animation: orbitSlow 24s linear infinite;
+}
+
+.orbit-ring-reverse {
+  animation: orbitReverse 32s linear infinite;
+}
+
+.counter-orbit-slow {
+  animation: counterOrbitSlow 24s linear infinite;
+}
+
+.counter-orbit-reverse {
+  animation: counterOrbitReverse 32s linear infinite;
+}
+
+.neural-core-pulse {
+  animation: corePulse 4s ease-in-out infinite;
+}
+
+.hero-panoramic-scene {
+  background-image: url('/assets/aistudio/Mohit_Kumar_Gupta__Scalable_Digital_Innovation_b6c88c6b.png');
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: cover;
+}
+
+.hud-trapezoid {
+  clip-path: polygon(10px 0%, calc(100% - 10px) 0%, 100% 100%, 0% 100%);
+}
+@media (min-width: 640px) {
+  .hud-trapezoid {
+    clip-path: polygon(18px 0%, calc(100% - 18px) 0%, 100% 100%, 0% 100%);
+  }
+}
+
+.hud-chamfer-bar {
+  clip-path: polygon(
+    8px 0%,
+    calc(100% - 8px) 0%,
+    100% 8px,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    8px 100%,
+    0% calc(100% - 8px),
+    0% 8px
+  );
+}
+@media (min-width: 640px) {
+  .hud-chamfer-bar {
+    clip-path: polygon(
+      18px 0%,
+      calc(100% - 18px) 0%,
+      100% 18px,
+      100% calc(100% - 18px),
+      calc(100% - 18px) 100%,
+      18px 100%,
+      0% calc(100% - 18px),
+      0% 18px
+    );
+  }
+}
+
+.hud-chamfer-card {
+  clip-path: polygon(
+    8px 0%,
+    calc(100% - 8px) 0%,
+    100% 8px,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    8px 100%,
+    0% calc(100% - 8px),
+    0% 8px
+  );
+}
+@media (min-width: 640px) {
+  .hud-chamfer-card {
+    clip-path: polygon(
+      14px 0%,
+      calc(100% - 14px) 0%,
+      100% 14px,
+      100% calc(100% - 14px),
+      calc(100% - 14px) 100%,
+      14px 100%,
+      0% calc(100% - 14px),
+      0% 14px
+    );
+  }
+}
+
+@keyframes cyberScan {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20%, 80% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translateY(420%);
+    opacity: 0;
+  }
+}
+
+@keyframes cyberScanHorizontal {
+  0% {
+    transform: translateX(-120%);
+    opacity: 0;
+  }
+  20%, 80% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateX(220%);
+    opacity: 0;
+  }
+}
+
+@keyframes neonBorderFlow {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes cyberPulseRing {
+  0% {
+    transform: scale(0.84);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(1.24);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.24);
+    opacity: 0;
+  }
+}
+
+@keyframes chevronFlow {
+  0%, 100% {
+    opacity: 0.45;
+    transform: translateX(0px) scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(3px) scale(1.08);
+  }
+}
+
+@keyframes lanyardSwing {
+  0%, 100% {
+    transform: rotate(-0.8deg);
+  }
+  50% {
+    transform: rotate(0.8deg);
+  }
+}
+
+.cyber-scan-beam {
+  animation: cyberScan 6s ease-in-out infinite;
+}
+
+.cyber-scan-horizontal {
+  animation: cyberScanHorizontal 5.5s ease-in-out infinite;
+}
+
+.neon-border-flow {
+  background-size: 220% 220%;
+  animation: neonBorderFlow 7s ease infinite;
+}
+
+.animate-float-slow {
+  animation: floatSlow 4.2s ease-in-out infinite;
+}
+
+.animate-cyber-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cyberPulseRing 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-chevron-flow {
+  animation: chevronFlow 2.2s ease-in-out infinite;
+}
+
+.lanyard-swing {
+  transform-origin: top center;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group\/badge:hover .lanyard-swing {
+  animation: lanyardSwing 1.8s ease-in-out infinite;
+}
+
+@keyframes synapseDash {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+.synapse-flow-line {
+  stroke-dasharray: 6 6;
+  animation: synapseDash 2.6s linear infinite;
+}
+
+.cyber-divider {
+  position: relative;
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 240, 255, 0.35) 20%,
+    rgba(176, 38, 255, 0.75) 50%,
+    rgba(0, 255, 157, 0.35) 80%,
+    transparent 100%
+  );
+}
+
+.cyber-divider::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: 8px;
+  width: 8px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  border: 1px solid #00f0ff;
+  background-color: #05050a;
+  box-shadow: 0 0 12px #00f0ff;
+}
+
+.hud-reticle {
+  position: relative;
+}
+
+.hud-reticle::before,
+.hud-reticle::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  width: 14px;
+  height: 14px;
+  z-index: 20;
+}
+
+.hud-reticle::before {
+  top: 6px;
+  left: 6px;
+  border-top: 2px solid rgba(0, 240, 255, 0.75);
+  border-left: 2px solid rgba(0, 240, 255, 0.75);
+}
+
+.hud-reticle::after {
+  bottom: 6px;
+  right: 6px;
+  border-bottom: 2px solid rgba(176, 38, 255, 0.75);
+  border-right: 2px solid rgba(176, 38, 255, 0.75);
+}
+
+.holo-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.holo-sheen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(0, 240, 255, 0.08) 45%,
+    rgba(176, 38, 255, 0.09) 52%,
+    transparent 74%
+  );
+  transform: translateX(-125%);
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.holo-sheen:hover::before {
+  transform: translateX(125%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .cyber-grid-bg,
+  .orbit-ring-slow,
+  .orbit-ring-reverse,
+  .counter-orbit-slow,
+  .counter-orbit-reverse,
+  .neural-core-pulse,
+  .cyber-scan-beam,
+  .cyber-scan-horizontal,
+  .neon-border-flow,
+  .animate-float-slow,
+  .animate-cyber-ring,
+  .animate-chevron-flow,
+  .synapse-flow-line,
+  .group\/badge:hover .lanyard-swing {
+    animation: none !important;
+  }
+  .holo-sheen::before {
+    display: none;
+  }
+}

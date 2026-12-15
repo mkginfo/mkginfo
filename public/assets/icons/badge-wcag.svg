@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="138" height="28" viewBox="0 0 138 28">
+  <defs><mask id="a"><rect width="138" height="28" rx="4" fill="#fff"/></mask></defs>
+  <g mask="url(#a)">
+    <rect width="60" height="28" fill="#181717"/>
+    <rect x="60" width="78" height="28" fill="#0D5F4D"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-weight="700" font-size="11">
+    <text x="30" y="18" fill="#fff">A11y</text>
+    <text x="99" y="18" fill="#00FF9D">WCAG 2.1/2.2</text>
+  </g>
+</svg>
