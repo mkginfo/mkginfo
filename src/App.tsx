@@ -28,6 +28,7 @@ import {
   X,
 } from 'lucide-react';
 import { AiTwinChat } from './components/AiTwinChat';
+import { AiWorkflowStudio } from './components/AiWorkflowStudio';
 import { Aircraft3DModal } from './components/Aircraft3DModal';
 import { CareerJourneyBadges } from './components/CareerJourneyBadges';
 import { CaseStudyBlueprintModal } from './components/CaseStudyBlueprintModal';
@@ -78,6 +79,8 @@ export function App() {
   );
   const [techFilter, setTechFilter] = useState<TechCategory>('All');
   const [isCvModalOpen, setIsCvModalOpen] = useState(false);
+  const [cvEdition, setCvEdition] = useState<'standard' | 'manager'>('standard');
+  const [visionShowcaseTab, setVisionShowcaseTab] = useState<'ai' | 'leadership'>('ai');
   const [isAiTwinOpen, setIsAiTwinOpen] = useState(false);
   const [queuedAiPrompt, setQueuedAiPrompt] = useState<string | null>(null);
   const [is3DAircraftOpen, setIs3DAircraftOpen] = useState(false);
@@ -131,6 +134,11 @@ export function App() {
   const askAiTwinWithPrompt = (prompt: string) => {
     setQueuedAiPrompt(prompt);
     setIsAiTwinOpen(true);
+  };
+
+  const openCvModal = (edition: 'standard' | 'manager' = 'standard') => {
+    setCvEdition(edition);
+    setIsCvModalOpen(true);
   };
 
   const handleCopyEmail = async () => {
@@ -900,11 +908,47 @@ export function App() {
             </div>
 
             <div className="lg:col-span-5">
+              <div className="mb-2.5 flex items-center justify-between gap-2">
+                <span className="font-mono text-[11px] text-slate-400">Visual Blueprint</span>
+                <div className="inline-flex rounded-lg border border-cyan-500/30 bg-[#05050A] p-0.5 font-mono text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => setVisionShowcaseTab('ai')}
+                    className={`rounded-md px-2.5 py-1 transition-colors whitespace-nowrap ${
+                      visionShowcaseTab === 'ai'
+                        ? 'bg-[#00F0FF] font-bold text-[#05050A]'
+                        : 'text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    AI Innovation
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setVisionShowcaseTab('leadership')}
+                    className={`rounded-md px-2.5 py-1 transition-colors whitespace-nowrap ${
+                      visionShowcaseTab === 'leadership'
+                        ? 'bg-[#B026FF] font-bold text-white'
+                        : 'text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    Leadership
+                  </button>
+                </div>
+              </div>
+
               <div className="neon-border-flow rounded-2xl bg-gradient-to-r from-[#00F0FF]/80 via-[#B026FF]/75 to-[#00FF9D]/80 p-[1.5px] shadow-[0_0_32px_rgba(0,240,255,0.2)]">
                 <div className="overflow-hidden rounded-[15px] bg-[#070d20]/95 p-2 backdrop-blur-md">
                   <img
-                    src="/assets/aistudio/Think_Beyond_Code__AI_Innovation_Portfolio_c53489d1.png"
-                    alt="Mohit Kumar Gupta — Robotic Hand, AI Neural Mind, Aviation & Cyber Skyline"
+                    src={
+                      visionShowcaseTab === 'leadership'
+                        ? PORTFOLIO_PROFILE.leadershipBanner
+                        : '/assets/aistudio/Think_Beyond_Code__AI_Innovation_Portfolio_c53489d1.png'
+                    }
+                    alt={
+                      visionShowcaseTab === 'leadership'
+                        ? 'Mohit Kumar Gupta — Future-Ready Engineering Leadership & Architecture'
+                        : 'Mohit Kumar Gupta — Robotic Hand, AI Neural Mind, Aviation & Cyber Skyline'
+                    }
                     referrerPolicy="no-referrer"
                     className="aspect-[16/9] w-full rounded-xl object-cover"
                   />
@@ -946,8 +990,13 @@ export function App() {
             })}
           </div>
 
-          {/* Interactive AI Architecture Impact Simulator */}
+          {/* Interactive AI-Driven Engineering Workflow Studio */}
           <div className="mt-10">
+            <AiWorkflowStudio onAskAiTwin={askAiTwinWithPrompt} />
+          </div>
+
+          {/* Interactive AI Architecture Impact Simulator */}
+          <div className="mt-8">
             <ImpactSimulator />
           </div>
         </section>
@@ -1238,20 +1287,27 @@ export function App() {
         </button>
       )}
 
-      {/* Floating Ask Mohit's AI Twin Chat */}
+      {/* Floating Ask Mohit's AI Twin Chat & Role Matcher */}
       <AiTwinChat
         isOpen={isAiTwinOpen}
         onToggle={() => setIsAiTwinOpen((prev) => !prev)}
         queuedPrompt={queuedAiPrompt}
         onPromptConsumed={() => setQueuedAiPrompt(null)}
+        onOpenCv={(edition) => openCvModal(edition)}
+        onLaunch3D={() => setIs3DAircraftOpen(true)}
       />
 
       {/* Downloadable CV Summary Modal */}
       <CvModal
         isOpen={isCvModalOpen}
         onClose={() => setIsCvModalOpen(false)}
+        defaultEdition={cvEdition}
         onTriggerDownloadToast={() =>
-          showToast('CV PDF downloaded: Mohit_Kumar_Gupta_Standard_Senior_Lead_Frontend_CV.pdf')
+          showToast(
+            cvEdition === 'manager'
+              ? 'CV PDF downloaded: Mohit_Kumar_Gupta_Frontend_Manager_Engineering_Lead_CV.pdf'
+              : 'CV PDF downloaded: Mohit_Kumar_Gupta_Standard_Senior_Lead_Frontend_CV.pdf'
+          )
         }
       />
 

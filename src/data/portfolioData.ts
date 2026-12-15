@@ -249,11 +249,11 @@ export const CORE_PILLARS = [
   {
     id: 'leadership',
     title: 'Lead & Inspire Teams',
-    description: 'Mentoring Developers, Pull-Request Reviews, Cross-Functional Agile.',
+    description: 'Technical Governance, Team Mentoring, PR Reviews & Agile Delivery.',
     bullets: [
       'Mentor & Coach Engineers',
-      'Drive Agile Excellence',
-      'Deliver Impact Together',
+      'Lead PR & ADR Governance',
+      'Cross-Functional Agile Delivery',
     ],
     accent: 'purple' as const,
   },
@@ -350,18 +350,18 @@ export const CAREER_TIMELINE: TimelineEntry[] = [
   {
     id: 'sogeti',
     period: 'Sep 2023 – Present',
-    role: 'Expert Front-End Developer',
+    role: 'Expert Front-End Developer & Technical Lead',
     company: 'Sogeti Netherlands B.V.',
     domain: 'Digital Banking',
     client: 'Client: ABN AMRO / ICS (Consumer & Commercial Portals)',
     location: 'Utrecht, Netherlands',
     highlightBadge: '+35% Productivity · +40% Satisfaction',
     summary:
-      'Leading Angular 18–21 & Nx Monorepo architecture for ABN AMRO / International Card Services consumer and commercial banking portals.',
+      'Guiding Angular 18–21 & Nx Monorepo architecture, pull-request governance, and AI-assisted delivery for ABN AMRO / International Card Services consumer and commercial portals.',
     achievements: [
-      'Engineered commercial banking onboarding, contact-person, authorised-signatory, extra-cardholder, and KVK (Dutch Chamber of Commerce) company search journeys using Angular 18–21, Nx Monorepo, and Signals.',
-      'Delivered authentication/SSO, payment, transaction, and chargeback experiences alongside WCAG 2.1/2.2 accessibility compliance and Lokalise localisation.',
-      'Boosted client productivity by 35% and satisfaction by 40% while embedding GitHub Copilot and prompt engineering into daily delivery, refactoring, and automated Playwright/unit tests.',
+      'Engineered commercial banking onboarding, contact-person, authorised-signatory, extra-cardholder, and reusable KVK (Dutch Chamber of Commerce) company search journeys using Angular 18–21, Nx Monorepo, and Signals.',
+      'Delivered authentication/SSO, payment, transaction, and chargeback journeys alongside WCAG 2.1/2.2 accessibility, Lokalise localisation, and Azure DevOps CI/CD stability.',
+      'Led pull-request reviews, shared architectural practices across the Cloud & Development Interaction community, and embedded GitHub Copilot & prompt engineering to raise productivity by 35% and client satisfaction by 40%.',
     ],
     metrics: [
       { label: 'Client Productivity Gain', value: '+35%', percent: 78 },
@@ -637,6 +637,38 @@ export const TECH_MATRIX: TechSkill[] = [
     appliedAt: 'Enterprise Team Workflows',
     impact: 'Structured architectural prompts improving PR consistency and review throughput.',
   },
+  {
+    name: 'Google Analytics & A/B Testing',
+    category: 'AI & Data Viz',
+    level: 'Experimentation',
+    proficiency: 90,
+    appliedAt: 'Rabobank & ABN AMRO Journeys',
+    impact: 'Front-end event telemetry, feature flags, and UX research conversion tracking.',
+  },
+  {
+    name: 'WebSockets & REST Microservices',
+    category: 'Architecture',
+    level: 'Real-Time APIs',
+    proficiency: 94,
+    appliedAt: 'KLM iMech & Banking Portals',
+    impact: 'Resilient bidirectional hangar telemetry and typed KVK/banking API orchestration.',
+  },
+  {
+    name: 'Technical Governance & PRs',
+    category: 'Architecture',
+    level: 'Lead / Manager',
+    proficiency: 96,
+    appliedAt: 'Sogeti & TCS Scrum Teams',
+    impact: 'Coding standards, ADR reviews, mentoring developers, and stakeholder alignment.',
+  },
+  {
+    name: 'Jasmine & Karma',
+    category: 'Testing & CI/CD',
+    level: 'Angular Unit QA',
+    proficiency: 92,
+    appliedAt: 'Enterprise Banking Suites',
+    impact: 'Comprehensive component and service test coverage gated in Azure & Jenkins CI.',
+  },
 ];
 
 export const FEATURED_CASE_STUDIES: CaseStudy[] = [
@@ -790,43 +822,357 @@ export const VISION_CARDS = [
   },
 ];
 
+export interface AiWorkflowBlueprint {
+  id: string;
+  label: string;
+  title: string;
+  domainContext: string;
+  impactLabel: string;
+  prompt: string;
+  outputTitle: string;
+  outputCode: string;
+  guardrails: string[];
+}
+
+export const AI_WORKFLOW_LABS: AiWorkflowBlueprint[] = [
+  {
+    id: 'nx-signals',
+    label: 'Nx & Signals',
+    title: 'Legacy NgModule -> Angular 21 Signals Migration',
+    domainContext: 'ABN AMRO / ICS Commercial Banking Monorepo',
+    impactLabel: 'Fine-grained reactivity · Zero Zone.js overhead',
+    prompt: `Role: Lead Angular Architect (Nx Monorepo).
+Task: Refactor KvkSearchComponent from RxJS BehaviorSubject + NgModule into an Angular 21 standalone component using Signal Store & strict TypeScript 5.
+Constraints:
+1. Enforce Nx @scope/domain-kvk library boundaries.
+2. Debounce KVK lookup via rxResource / signal effects with clean cancellation.
+3. Preserve WCAG 2.2 ARIA live status announcements.`,
+    outputTitle: 'Synthesised Signal Store Pattern',
+    outputCode: `export const KvkSearchStore = signalStore(
+  withState({ query: '', results: [] as KvkCompany[], loading: false }),
+  withMethods((store, kvkApi = inject(KvkGatewayService)) => ({
+    search: rxMethod<string>(pipe(
+      debounceTime(300),
+      distinctUntilChanged(),
+      tap(() => patchState(store, { loading: true })),
+      switchMap((q) => kvkApi.lookupCompany(q)),
+      tap((results) => patchState(store, { results, loading: false }))
+    ))
+  }))
+);`,
+    guardrails: [
+      'Verify Nx affected:lint & module-boundary rules pass in Azure Pipelines',
+      'Audit signal computed graph to prevent redundant API calls',
+      'Confirm screen-reader aria-live="polite" result counts',
+    ],
+  },
+  {
+    id: 'playwright-e2e',
+    label: 'Playwright QA',
+    title: 'AI-Authored KVK & Signatory E2E Regression Suite',
+    domainContext: 'Commercial Onboarding · Automated CI Gates',
+    impactLabel: '+35% Delivery Speed · Deterministic CI Coverage',
+    prompt: `Role: Senior QA & Frontend Engineer.
+Task: Generate a Playwright E2E spec for the Commercial Signatory + KVK Company Search flow.
+Requirements:
+- Use semantic accessible locators (getByRole, getByLabel) only — no brittle CSS selectors.
+- Assert keyboard-only Tab/Enter navigation & error summary focus management.
+- Stub KVK API edge cases (timeout + invalid CoC number).`,
+    outputTitle: 'Accessible Playwright Spec',
+    outputCode: `test('authorised signatory selects KVK entity via keyboard', async ({ page }) => {
+  await page.getByLabel('Chamber of Commerce (KVK) number').fill('34101234');
+  await page.getByRole('button', { name: 'Search KVK Registry' }).click();
+  await expect(page.getByRole('status')).toContainText('1 matching company found');
+  await page.getByRole('button', { name: 'Confirm Signatory Details' }).press('Enter');
+  await expect(page.getByRole('heading', { name: 'Review & Submit' })).toBeVisible();
+});`,
+    guardrails: [
+      'Enforce role/label-first locators to couple E2E stability with WCAG compliance',
+      'Validate deterministic mock fixtures in Azure DevOps PR checks',
+      'Review edge-case assertions manually before merge approval',
+    ],
+  },
+  {
+    id: 'wcag-audit',
+    label: 'WCAG 2.2 A11y',
+    title: 'Automated Accessibility & Semantic ARIA Hardening',
+    domainContext: 'Dutch Banking Compliance (WCAG 2.1 / 2.2 AA)',
+    impactLabel: '100% Keyboard Accessible · Compliant Banking Flows',
+    prompt: `Role: Accessibility Specialist.
+Task: Audit multi-step Extra-Cardholder form template for WCAG 2.2 Level AA compliance.
+Check: Focus order across step transitions, explicit aria-describedby error binding, 4.5:1 contrast, and Lokalise i18n screen-reader labels.`,
+    outputTitle: 'WCAG 2.2 Hardened Control',
+    outputCode: `<label for="cardholder-iban" class="text-sm font-medium">IBAN Account</label>
+<input
+  id="cardholder-iban"
+  [attr.aria-invalid]="ibanCtrl.invalid && ibanCtrl.touched"
+  aria-describedby="iban-hint iban-error"
+  autocomplete="off"
+/>
+<p id="iban-error" role="alert" class="text-xs">
+  @if (ibanCtrl.hasError('pattern')) { {{ 'VALIDATION.IBAN' | translate }} }
+</p>`,
+    guardrails: [
+      'Verify with VoiceOver / NVDA keyboard-only navigation walkthrough',
+      'Check programmatic focus shift to main heading or error summary on step submit',
+      'Validate Lokalise translation keys for screen-reader punctuation',
+    ],
+  },
+  {
+    id: 'pr-governance',
+    label: 'PR & ADR Lead',
+    title: 'Engineering Lead PR Governance & ADR Synthesis',
+    domainContext: 'Team Mentoring & Architectural Consistency',
+    impactLabel: 'Cross-Team Standards · Faster Onboarding',
+    prompt: `Role: Frontend Engineering Lead.
+Task: Review feature PR adding a shared analytics event directive across 3 Nx portals.
+Inspect: Bundle tree-shaking impact, PII redaction before Google Analytics dispatch, unit test coverage, and draft a concise ADR summary for the team wiki.`,
+    outputTitle: 'PR Governance & ADR Summary',
+    outputCode: `ADR-014: Shared Telemetry Directive (@mkg/analytics)
+• Decision: Standalone directive with Signals input + PII scrubber allowlist.
+• Impact: +1.1 kB gzipped; zero side effects when feature flag disabled.
+• Governance Check: 100% Jest coverage verified; zero blocking main-thread listeners.`,
+    guardrails: [
+      'Never permit raw PII or IBAN strings in analytics event payloads',
+      'Pair every architectural review with constructive mentoring notes',
+      'Verify bundle budget thresholds in Azure Pipelines before release',
+    ],
+  },
+];
+
 export const AI_TWIN_PROMPTS = [
   'Tell me about his Nx & Angular experience',
   'What are his biggest project metrics?',
-  'How does he use AI & sustainability?',
+  'How does he lead teams & govern PRs?',
   'Tell me about his KLM 3D aviation and banking work',
 ];
 
-export function getAiTwinReply(input: string): string {
+export interface AiTwinAction {
+  label: string;
+  actionType: 'scroll' | 'cv' | '3d';
+  target?: string;
+}
+
+export interface AiTwinResponse {
+  text: string;
+  actions?: AiTwinAction[];
+}
+
+export function getAiTwinReply(input: string): AiTwinResponse {
   const q = input.toLowerCase();
 
+  if (q.includes('lead') || q.includes('manage') || q.includes('govern') || q.includes('mentor') || q.includes('pr')) {
+    return {
+      text: 'As a Front-End Engineering Lead / Manager, Mohit leads pull-request governance, mentors engineers across Agile Scrum teams, drives cross-functional alignment (POs, UX, Backend, QA), and shares architecture practices in Sogeti’s Cloud & Development Interaction community. You can inspect or download his Engineering Lead / Manager CV directly!',
+      actions: [
+        { label: 'Open Manager CV', actionType: 'cv' },
+        { label: 'View Timeline', actionType: 'scroll', target: '#timeline' },
+      ],
+    };
+  }
+
   if (q.includes('sogeti') || q.includes('abn') || q.includes('ics') || q.includes('kvk')) {
-    return 'At Sogeti Netherlands (Sep 2023 – Present) for ABN AMRO / ICS, Mohit leads Angular 18–21 & Nx Monorepo features across consumer & commercial portals—including signatory onboarding, reusable KVK company lookup, SSO, and WCAG 2.2 accessibility—delivering +35% client productivity and +40% satisfaction.';
+    return {
+      text: 'At Sogeti Netherlands (Sep 2023 – Present) for ABN AMRO / ICS, Mohit leads Angular 18–21 & Nx Monorepo features across consumer & commercial portals—including signatory onboarding, reusable KVK company lookup, SSO, Lokalise i18n, and WCAG 2.2 accessibility—delivering +35% client productivity and +40% satisfaction.',
+      actions: [
+        { label: 'Inspect ABN AMRO Case Study', actionType: 'scroll', target: '#portfolio' },
+        { label: 'Open CV Dossier', actionType: 'cv' },
+      ],
+    };
   }
 
   if (q.includes('klm') || q.includes('aviation') || q.includes('webgl') || q.includes('three')) {
-    return 'For KLM Royal Dutch Airlines & United Airlines (via TCS), Mohit engineered the iMech & iVop iPad aviation maintenance apps using Angular, React, Ionic, Three.js / WebGL, xeogl, real-time WebSockets, and encrypted offline exports. You can launch the interactive 3D Aircraft WebGL preview directly in the Portfolio section!';
+    return {
+      text: 'For KLM Royal Dutch Airlines & United Airlines (via TCS), Mohit engineered the iMech & iVop iPad aviation maintenance apps using Angular, React, Ionic, Three.js / WebGL, xeogl, real-time WebSockets, and encrypted offline exports. Launch the interactive 3D Aircraft WebGL preview below!',
+      actions: [
+        { label: 'Launch 3D Aircraft Model', actionType: '3d' },
+        { label: 'View Aviation Case Study', actionType: 'scroll', target: '#portfolio' },
+      ],
+    };
   }
 
   if (q.includes('magic') || q.includes('dell') || q.includes('ford') || q.includes('award')) {
-    return 'Earlier milestones include cutting deployment time by 41% at Magic Software (ePub Reader Chrome Extension & portals), winning the 2014 Dell Champion & Bronze Awards after building 40+ UI components & 15+ banking POCs (Bank of Ireland, AIB, Experian), and optimising JavaScript performance for Ford Motor Company (GPD).';
+    return {
+      text: 'Earlier milestones include cutting deployment time by 41% at Magic Software (ePub Reader Chrome Extension & portals), winning the 2014 Dell Champion & Bronze Awards after building 40+ UI components & 15+ banking POCs (Bank of Ireland, AIB, Experian), and optimising JavaScript performance for Ford Motor Company (GPD).',
+      actions: [{ label: 'Explore Career Timeline', actionType: 'scroll', target: '#timeline' }],
+    };
   }
 
   if (q.includes('nx') || q.includes('angular') || q.includes('architecture') || q.includes('signal')) {
-    return 'Mohit brings 10+ years of Angular mastery from Angular 2 through Angular 21, Signals, NgRx Signal Store, and Nx Monorepos. He designs strict library boundaries, federated micro-frontends, and WCAG 2.1/2.2 accessible Design Systems.';
+    return {
+      text: 'Mohit brings 10+ years of Angular mastery from Angular 2 through Angular 21, Signals, NgRx Signal Store, and Nx Monorepos. He designs strict library boundaries, federated micro-frontends, and WCAG 2.1/2.2 accessible Design Systems.',
+      actions: [
+        { label: 'Inspect Tech Stack Matrix', actionType: 'scroll', target: '#tech-stack' },
+        { label: 'Try AI Workflow Lab', actionType: 'scroll', target: '#ai-sustainability' },
+      ],
+    };
   }
 
   if (q.includes('metric') || q.includes('project') || q.includes('impact') || q.includes('rabobank')) {
-    return 'Key verified outcomes: +60% performance lift migrating 20+ Rabobank legacy flows to micro-frontends, -75% regression time via Cucumber BDD in Azure/Jenkins CI, +35% productivity & +40% satisfaction at ABN AMRO / ICS, and -41% deployment time at Magic Software.';
+    return {
+      text: 'Key verified outcomes: +60% performance lift migrating 20+ Rabobank legacy flows to micro-frontends, -75% regression time via Cucumber BDD in Azure/Jenkins CI, +35% productivity & +40% satisfaction at ABN AMRO / ICS, and -41% deployment time at Magic Software.',
+      actions: [
+        { label: 'Run Impact Simulator', actionType: 'scroll', target: '#ai-sustainability' },
+        { label: 'Inspect Case Studies', actionType: 'scroll', target: '#portfolio' },
+      ],
+    };
   }
 
-  if (q.includes('ai') || q.includes('sustain') || q.includes('green') || q.includes('copilot')) {
-    return 'Mohit integrates GitHub Copilot and structured prompt engineering into daily implementation, refactoring, and Playwright/Jest test authoring. For Green Web sustainability, he applies Nx tree-shaking, route lazy loading, fine-grained Angular Signals, and WCAG 2.2 inclusive performance.';
+  if (q.includes('ai') || q.includes('sustain') || q.includes('green') || q.includes('copilot') || q.includes('prompt')) {
+    return {
+      text: 'Mohit integrates GitHub Copilot and structured prompt engineering into daily implementation, legacy refactoring, PR governance, and Playwright/Jest test authoring. For Green Web sustainability, he applies Nx tree-shaking, route lazy loading, fine-grained Angular Signals, and WCAG 2.2 inclusive performance.',
+      actions: [{ label: 'Open AI Workflow Lab', actionType: 'scroll', target: '#ai-sustainability' }],
+    };
   }
 
   if (q.includes('contact') || q.includes('hire') || q.includes('availab') || q.includes('location') || q.includes('email')) {
-    return 'Mohit is based in Almere, Netherlands and open to Lead Front-End Engineer / Frontend Architect opportunities. Reach him at mohit0313@gmail.com, +31 629325362, or linkedin.com/in/mkglooks. Languages: English (Fluent) and Hindi (Native).';
+    return {
+      text: 'Mohit is based in Almere, Netherlands and open to Lead Front-End Engineer / Frontend Architect / Engineering Lead opportunities. Reach him at mohit0313@gmail.com, +31 629325362, or linkedin.com/in/mkglooks. Languages: English (Fluent) and Hindi (Native).',
+      actions: [
+        { label: 'Go to Contact Uplink', actionType: 'scroll', target: '#contact' },
+        { label: 'Download CV PDF', actionType: 'cv' },
+      ],
+    };
   }
 
-  return 'Mohit Kumar Gupta is a Senior / Lead Front-End Engineer & Frontend Architect in Almere, Netherlands with 15+ years across Digital Banking (ABN AMRO / ICS, Rabobank), Aviation (KLM, United Airlines), and Enterprise Tech (Dell COE, Ford GPD). Ask about any role, skill, 3D WebGL project, or contact details!';
+  return {
+    text: 'Mohit Kumar Gupta is a Senior / Lead Front-End Engineer & Frontend Architect in Almere, Netherlands with 15+ years across Digital Banking (ABN AMRO / ICS, Rabobank), Aviation (KLM, United Airlines), and Enterprise Tech (Dell COE, Ford GPD). Ask about his architecture, leadership, metrics, AI workflows, or try the Role-Fit Matcher tab!',
+    actions: [
+      { label: 'Open CV Dossier', actionType: 'cv' },
+      { label: 'Explore Timeline', actionType: 'scroll', target: '#timeline' },
+    ],
+  };
+}
+
+export interface RoleFitPreset {
+  id: string;
+  label: string;
+  text: string;
+}
+
+export const ROLE_FIT_PRESETS: RoleFitPreset[] = [
+  {
+    id: 'lead-arch',
+    label: 'Lead Angular / Nx Architect',
+    text: 'Looking for a Lead Frontend Architect in the Netherlands with Angular 18-21, Signals, Nx Monorepos, Micro-Frontends, WCAG 2.2 accessibility, Playwright E2E, and Azure DevOps CI/CD in digital banking.',
+  },
+  {
+    id: 'eng-lead',
+    label: 'Frontend Engineering Lead / Manager',
+    text: 'Hiring an Engineering Lead to mentor frontend developers, lead PR governance, align PO/UX/backend stakeholders, run A/B testing & analytics, and drive AI Copilot adoption across Scrum teams.',
+  },
+  {
+    id: 'ai-3d',
+    label: 'AI & 3D WebGL Specialist',
+    text: 'Need a Senior Frontend Engineer experienced with Three.js / WebGL 3D visualization, real-time WebSockets, React/Angular hybrid apps, and GitHub Copilot prompt engineering.',
+  },
+];
+
+export interface RoleFitAnalysis {
+  score: number;
+  recommendedCv: 'Senior / Lead Front-End CV' | 'Engineering Lead / Manager CV';
+  matchedCapabilities: string[];
+  relevantEvidence: string[];
+  summary: string;
+}
+
+const MATCH_RULES: { keywords: string[]; capability: string; evidence: string; weight: number }[] = [
+  {
+    keywords: ['angular', 'signal', 'rxjs', 'ngrx', 'typescript'],
+    capability: 'Angular (2–21), Signals & Strict TypeScript 5',
+    evidence: '10+ yrs production Angular across ABN AMRO / ICS & Rabobank (+60% perf)',
+    weight: 18,
+  },
+  {
+    keywords: ['nx', 'monorepo', 'micro-frontend', 'microfrontend', 'mfe', 'design system', 'architecture', 'architect'],
+    capability: 'Nx Monorepos, Micro-Frontends & Design Systems',
+    evidence: 'ABN AMRO Nx monorepo (+35% productivity) & 20+ Rabobank MFE migrations',
+    weight: 18,
+  },
+  {
+    keywords: ['lead', 'manager', 'mentor', 'govern', 'scrum', 'stakeholder', 'team', 'pr', 'review'],
+    capability: 'Engineering Leadership, Mentoring & PR Governance',
+    evidence: 'Technical Lead at Sogeti & TCS; Dell Champion Award & Cloud Community contributor',
+    weight: 16,
+  },
+  {
+    keywords: ['ai', 'copilot', 'prompt', 'llm', 'automation'],
+    capability: 'GitHub Copilot & Prompt Engineering Workflows',
+    evidence: 'Daily Copilot implementation, refactoring & automated E2E synthesis at Sogeti',
+    weight: 14,
+  },
+  {
+    keywords: ['wcag', 'accessib', 'a11y', 'aria', 'keyboard', 'localis', 'i18n'],
+    capability: 'WCAG 2.1 / 2.2 AA Accessibility & Localisation',
+    evidence: 'Compliant consumer & commercial banking portals with Lokalise & semantic ARIA',
+    weight: 12,
+  },
+  {
+    keywords: ['playwright', 'cypress', 'jest', 'cucumber', 'bdd', 'test', 'qa', 'azure', 'ci/cd', 'jenkins'],
+    capability: 'Playwright, Cypress, Cucumber BDD & Azure DevOps CI',
+    evidence: '-75% regression time at Rabobank + full KVK automated test suites at ABN AMRO',
+    weight: 12,
+  },
+  {
+    keywords: ['3d', 'webgl', 'three', 'three.js', 'socket', 'websocket', 'ionic', 'react', 'aviation', 'klm'],
+    capability: 'Three.js / WebGL 3D, WebSockets & Hybrid Apps',
+    evidence: 'KLM & United Airlines iMech / iVop 3D hangar maintenance iPad applications',
+    weight: 12,
+  },
+  {
+    keywords: ['bank', 'fintech', 'payment', 'analytics', 'a/b', 'feature flag', 'kvk', 'sso'],
+    capability: 'Digital Banking, KVK/SSO & Analytics Experimentation',
+    evidence: '8+ yrs FinTech across ABN AMRO, Rabobank, Bank of Ireland, AIB & Experian',
+    weight: 12,
+  },
+];
+
+export function analyzeRoleFit(rawInput: string): RoleFitAnalysis {
+  const q = rawInput.toLowerCase();
+  const matchedCapabilities: string[] = [];
+  const relevantEvidence: string[] = [];
+  let earned = 32; // base 15+ yr enterprise engineering baseline
+
+  for (const rule of MATCH_RULES) {
+    if (rule.keywords.some((kw) => q.includes(kw))) {
+      matchedCapabilities.push(rule.capability);
+      relevantEvidence.push(rule.evidence);
+      earned += rule.weight;
+    }
+  }
+
+  if (matchedCapabilities.length === 0) {
+    matchedCapabilities.push(
+      'Enterprise Frontend Architecture (15+ Years)',
+      'Angular 2–21, Nx Monorepos & TypeScript 5',
+      'AI-Assisted Delivery & WCAG 2.2 Quality'
+    );
+    relevantEvidence.push(
+      'Sogeti / ABN AMRO ICS (+35% productivity, +40% satisfaction)',
+      'TCS / Rabobank & KLM (+60% perf, -75% QA regression, 3D WebGL)'
+    );
+    earned = 86;
+  }
+
+  const isManagerFocus =
+    q.includes('manager') ||
+    q.includes('lead') ||
+    q.includes('mentor') ||
+    q.includes('govern') ||
+    q.includes('stakeholder');
+
+  const score = Math.min(99, Math.max(76, earned));
+  const recommendedCv = isManagerFocus
+    ? 'Engineering Lead / Manager CV'
+    : 'Senior / Lead Front-End CV';
+
+  return {
+    score,
+    recommendedCv,
+    matchedCapabilities: matchedCapabilities.slice(0, 5),
+    relevantEvidence: relevantEvidence.slice(0, 4),
+    summary: isManagerFocus
+      ? 'Strong executive leadership & governance alignment across Agile Scrum teams, PR standards, stakeholder alignment, and AI enablement.'
+      : 'High hands-on architectural alignment across modern Angular/Nx systems, automated QA, accessible UI, and AI-assisted delivery.',
+  };
 }

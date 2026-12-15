@@ -88,12 +88,10 @@ const mohit = {
 
 ### 1. Sogeti Netherlands B.V. (Client: ABN AMRO / International Card Services)
 **Expert Front-End Developer · Technical Lead** | *Utrecht, Netherlands · Sep 2023 – Present*
-- Architect and guide front-end feature delivery within an **Angular / Nx monorepo** utilizing TypeScript, RxJS, Signals, shared UI patterns, and RESTful API integrations across consumer and commercial banking portals.
-- Delivered and enhanced high-volume commercial journeys (contact-person, authorised-signatory, extra-cardholder management) featuring multi-step validation and review flows.
-- Built reusable Dutch Chamber of Commerce (**KVK**) company search functionality with complete automated test coverage.
-- Contributed to authentication/SSO, account, payment, transaction, and chargeback journeys with strict **WCAG 2.1/2.2 accessibility** improvements and localization standards.
-- Partner closely with product owners, UX designers, backend architects, and QA engineers; lead pull-request reviews and knowledge sharing.
-- Utilize GitHub Copilot and prompt engineering daily for implementation, code refactoring, and unit/E2E test authoring.
+- Guide front-end architecture and feature delivery inside an **Angular (18–21) / Nx monorepo** with Signals, RxJS, strict TypeScript 5, and shared UI patterns across consumer and commercial portals (**+35% productivity, +40% client satisfaction**).
+- Delivered multi-step public commercial journeys (contact-person, authorised-signatory, extra-cardholder management) and reusable Dutch Chamber of Commerce (**KVK**) company search with full automated test coverage.
+- Contributed to authentication/SSO, payment, transaction, and chargeback journeys alongside **WCAG 2.1/2.2 accessibility** and **Lokalise** localization.
+- Lead **pull-request governance**, share knowledge across the **Cloud & Development Interaction community**, support **Azure DevOps / Pipelines** stability, and apply **GitHub Copilot & prompt engineering** daily.
 
 ### 2. Tata Consultancy Services (TCS) (Engagements: Rabobank, KLM, United Airlines)
 **Assistant Consultant · Lead Front-End Developer** | *Netherlands · May 2016 – Aug 2023*
@@ -128,17 +126,23 @@ const mohit = {
 | **🏛️ Architecture & Nx** | Nx Monorepos • Micro-Frontends (MFE)<br>Design Systems • Reusable UI Libraries<br>REST APIs • Microservices • WebSockets |
 | **🛡️ Quality & Accessibility** | WCAG 2.1 / 2.2 AA • Playwright • Cypress<br>Jest • Jasmine • Karma • Cucumber BDD |
 | **🚀 Delivery & CI/CD** | Azure DevOps • Azure Pipelines • Jenkins<br>GitHub Actions • Git • Scrum • Kanban |
-| **🌐 3D & Analytics** | Three.js • WebGL • D3.js • Plotly.js<br>Google Analytics • Front-End Event Tracking |
+| **🌐 3D & Analytics** | Three.js • WebGL • D3.js • Plotly.js<br>Google Analytics • A/B Testing • Feature Flags |
 | **🧠 AI Engineering** | GitHub Copilot • Prompt Engineering<br>AI-Assisted Code Gen, Refactoring & Tests |
 
 ---
 
-## 🤖 Exploring the AI Frontier
+## 🤖 AI-Driven Engineering & Leadership Approach
 
-- **AI-Assisted Engineering:** Using GitHub Copilot and prompt engineering to accelerate implementation while upholding rigorous architecture standards.
-- **Intelligent Component Reuse:** Discovering and refactoring shared components and services across multi-project monorepos.
-- **Architectural Discovery:** Accelerating technical design, documentation, and boundary analysis using AI agent workflows.
-- **Developer Ergonomics:** Reducing repetitive boilerplate so engineers can focus on complex domain logic, security, and user experience.
+![Mohit Kumar Gupta - Future-Ready Engineering Leadership](assets/Mohit_Kumar_Gupta__Future-Ready_Engineering_Leadership_299500a9.png)
+
+**1. Prompt → Architect → Human Governance Loop**
+- **Structured Copilot Blueprints:** Author scoped prompts enforcing `@nx/enforce-module-boundaries`, Angular Signals, and strict TypeScript contracts before generating code.
+- **Role-First Playwright Synthesis:** Generate E2E regression tests using semantic ARIA locators (`getByRole`, `getByLabel`) so test automation doubles as continuous accessibility verification.
+- **Lead-Reviewed Guardrails:** Every AI-assisted change passes human ADR inspection, bundle-budget checks, PII redaction audits, and Azure DevOps CI gates.
+
+**2. Green Web & Engineering Enablement**
+- **Low-Carbon Performance:** Shrink bundle payloads via Nx affected builds, route-level lazy loading, and fine-grained Signals reactivity.
+- **Team Multiplier:** Mentor developers through constructive PR reviews, reusable UI pattern libraries, and cross-functional Agile collaboration.
 
 ---
 

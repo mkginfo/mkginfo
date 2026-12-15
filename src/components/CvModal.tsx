@@ -6,16 +6,24 @@ interface CvModalProps {
   isOpen: boolean;
   onClose: () => void;
   onTriggerDownloadToast: () => void;
+  defaultEdition?: 'standard' | 'manager';
 }
 
 export const CvModal: React.FC<CvModalProps> = ({
   isOpen,
   onClose,
   onTriggerDownloadToast,
+  defaultEdition = 'standard',
 }) => {
   const [downloaded, setDownloaded] = useState(false);
   const [viewMode, setViewMode] = useState<'summary' | 'pdf'>('summary');
-  const [cvEdition, setCvEdition] = useState<'standard' | 'manager'>('standard');
+  const [cvEdition, setCvEdition] = useState<'standard' | 'manager'>(defaultEdition);
+
+  useEffect(() => {
+    if (isOpen) {
+      setCvEdition(defaultEdition);
+    }
+  }, [isOpen, defaultEdition]);
 
   useEffect(() => {
     if (!isOpen) return;
