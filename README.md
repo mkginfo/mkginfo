@@ -1,5 +1,4 @@
 # ⚡ Mohit Kumar Gupta [MKG] 
-// Senior / Lead Front-End Engineer | Frontend Architect`
 
 ![Mohit Kumar Gupta - Scalable Digital Innovation](assets/Mohit_Kumar_Gupta__Scalable_Digital_Innovation_b6c88c6b.png)
 
