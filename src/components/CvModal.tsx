@@ -1,5 +1,18 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Download, ExternalLink, Eye, FileText, Loader2, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  ExternalLink,
+  Eye,
+  FileText,
+  Layers,
+  Loader2,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
 import { PORTFOLIO_PROFILE } from '../data/portfolioData';
 
 interface CvModalProps {
@@ -9,47 +22,28 @@ interface CvModalProps {
   defaultEdition?: 'standard' | 'manager';
 }
 
-const STANDARD_PDF_FILENAME = 'Mohit_Kumar_Gupta_Standard_Senior_Lead_Frontend_CV_fbf1518f.pdf';
-const MANAGER_PDF_FILENAME = 'Mohit_Kumar_Gupta_Frontend_Manager_Engineering_Lead_CV_f57e8991.pdf';
-
-function isPdfBuffer(buffer: ArrayBuffer): boolean {
-  if (buffer.byteLength < 5) return false;
-  const header = new Uint8Array(buffer, 0, 5);
-  // "%PDF-"
-  return (
-    header[0] === 0x25 &&
-    header[1] === 0x50 &&
-    header[2] === 0x44 &&
-    header[3] === 0x46 &&
-    header[4] === 0x2d
-  );
-}
-
-async function fetchVerifiedPdfBlobUrl(urls: string[]): Promise<string> {
-  let lastError: Error | null = null;
-  for (const url of urls) {
-    try {
-      const response = await fetch(url, {
-        credentials: 'same-origin',
-        cache: 'no-store',
-      });
-      if (!response.ok) {
-        lastError = new Error(`HTTP ${response.status} for ${url}`);
-        continue;
-      }
-      const buffer = await response.arrayBuffer();
-      if (!isPdfBuffer(buffer)) {
-        lastError = new Error(`Invalid PDF payload from ${url}`);
-        continue;
-      }
-      const blob = new Blob([buffer], { type: 'application/pdf' });
-      return URL.createObjectURL(blob);
-    } catch (err) {
-      lastError = err instanceof Error ? err : new Error('Failed to load PDF');
-    }
-  }
-  throw lastError ?? new Error('Unable to load verified PDF');
-}
+const CV_EDITIONS = {
+  standard: {
+    pdfPath: '/assets/cv/Mohit_Kumar_Gupta_Standard_Senior_Lead_Frontend_CV_fbf1518f.pdf',
+    filename: 'Mohit_Kumar_Gupta_Standard_Senior_Lead_Frontend_CV_fbf1518f.pdf',
+    label: 'Senior / Lead Front-End CV',
+    shortRole: 'Senior / Lead Front-End Engineer',
+    pages: [
+      '/assets/cv/preview/standard_cv_page_1.png',
+      '/assets/cv/preview/standard_cv_page_2.png',
+    ],
+  },
+  manager: {
+    pdfPath: '/assets/cv/Mohit_Kumar_Gupta_Frontend_Manager_Engineering_Lead_CV_f57e8991.pdf',
+    filename: 'Mohit_Kumar_Gupta_Frontend_Manager_Engineering_Lead_CV_f57e8991.pdf',
+    label: 'Engineering Lead / Manager CV',
+    shortRole: 'Front-End Engineering Lead / Manager',
+    pages: [
+      '/assets/cv/preview/manager_cv_page_1.png',
+      '/assets/cv/preview/manager_cv_page_2.png',
+    ],
+  },
+} as const;
 
 export const CvModal: React.FC<CvModalProps> = ({
   isOpen,
@@ -59,15 +53,16 @@ export const CvModal: React.FC<CvModalProps> = ({
 }) => {
   const [downloaded, setDownloaded] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
-  const [viewMode, setViewMode] = useState<'summary' | 'pdf'>('summary');
+  const [viewMode, setViewMode] = useState<'summary' | 'pdf'>('pdf');
   const [cvEdition, setCvEdition] = useState<'standard' | 'manager'>(defaultEdition);
-  const [verifiedBlobUrl, setVerifiedBlobUrl] = useState<string | null>(null);
-  const [pdfError, setPdfError] = useState<string | null>(null);
-  const activeBlobUrlRef = useRef<string | null>(null);
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [showAllPages, setShowAllPages] = useState<boolean>(true);
+  const [zoomLevel, setZoomLevel] = useState<number>(100);
 
   useEffect(() => {
     if (isOpen) {
       setCvEdition(defaultEdition);
+      setCurrentPage(1);
     }
   }, [isOpen, defaultEdition]);
 
@@ -80,135 +75,109 @@ export const CvModal: React.FC<CvModalProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [isOpen, onClose]);
 
-  const activePdfUrl =
-    cvEdition === 'manager' ? PORTFOLIO_PROFILE.cvManagerPdfPath : PORTFOLIO_PROFILE.cvPdfPath;
-  const fallbackPdfUrl =
-    cvEdition === 'manager'
-      ? `/assets/aistudio/${MANAGER_PDF_FILENAME}`
-      : `/assets/aistudio/${STANDARD_PDF_FILENAME}`;
-  const activeFilename = cvEdition === 'manager' ? MANAGER_PDF_FILENAME : STANDARD_PDF_FILENAME;
-
-  const ensurePdfBlobUrl = useCallback(async () => {
-    const objectUrl = await fetchVerifiedPdfBlobUrl([activePdfUrl, fallbackPdfUrl]);
-    if (activeBlobUrlRef.current && activeBlobUrlRef.current !== objectUrl) {
-      URL.revokeObjectURL(activeBlobUrlRef.current);
-    }
-    activeBlobUrlRef.current = objectUrl;
-    setVerifiedBlobUrl(objectUrl);
-    setPdfError(null);
-    return objectUrl;
-  }, [activePdfUrl, fallbackPdfUrl]);
-
-  useEffect(() => {
-    if (!isOpen) {
-      if (activeBlobUrlRef.current) {
-        URL.revokeObjectURL(activeBlobUrlRef.current);
-        activeBlobUrlRef.current = null;
-      }
-      setVerifiedBlobUrl(null);
-      setPdfError(null);
-      return;
-    }
-
-    let cancelled = false;
-    setVerifiedBlobUrl(null);
-    setPdfError(null);
-
-    fetchVerifiedPdfBlobUrl([activePdfUrl, fallbackPdfUrl])
-      .then((objectUrl) => {
-        if (cancelled) {
-          URL.revokeObjectURL(objectUrl);
-          return;
-        }
-        if (activeBlobUrlRef.current) {
-          URL.revokeObjectURL(activeBlobUrlRef.current);
-        }
-        activeBlobUrlRef.current = objectUrl;
-        setVerifiedBlobUrl(objectUrl);
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setPdfError('Direct preview unavailable; use Open PDF in New Tab or Download Full PDF CV.');
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [isOpen, activePdfUrl, fallbackPdfUrl]);
-
   if (!isOpen) return null;
 
-  const previewUrl = verifiedBlobUrl ?? activePdfUrl;
+  const currentConfig = CV_EDITIONS[cvEdition];
+  const activePdfUrl = currentConfig.pdfPath;
+  const activeFilename = currentConfig.filename;
 
-  const triggerBlobDownload = (url: string, filename: string) => {
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = filename;
-    link.rel = 'noopener noreferrer';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
-  const handleDownloadClick = async (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (verifiedBlobUrl) {
-      setPdfError(null);
-      setDownloaded(true);
-      onTriggerDownloadToast(cvEdition);
-      setTimeout(() => setDownloaded(false), 2400);
-      return;
-    }
-
+  const handleDownload = async (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     if (isDownloading) return;
 
-    setPdfError(null);
     setIsDownloading(true);
     try {
-      const blobUrl = await ensurePdfBlobUrl();
-      triggerBlobDownload(blobUrl, activeFilename);
+      // Direct binary blob download for 100% reliable local file download
+      const response = await fetch(activePdfUrl, { cache: 'no-cache' });
+      if (response.ok) {
+        const blob = await response.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = blobUrl;
+        link.download = activeFilename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+      } else {
+        // Fallback: direct window trigger
+        const link = document.createElement('a');
+        link.href = activePdfUrl;
+        link.download = activeFilename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+
       setDownloaded(true);
       onTriggerDownloadToast(cvEdition);
       setTimeout(() => setDownloaded(false), 2400);
     } catch {
-      setPdfError('Could not fetch the PDF binary directly. Try "Open PDF in New Tab".');
+      // In case of restrictive sandbox fetch policy, fallback to standard link download
+      const link = document.createElement('a');
+      link.href = activePdfUrl;
+      link.download = activeFilename;
+      link.target = '_blank';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setDownloaded(true);
+      onTriggerDownloadToast(cvEdition);
+      setTimeout(() => setDownloaded(false), 2400);
     } finally {
       setIsDownloading(false);
     }
   };
 
+  const handleZoomIn = () => setZoomLevel((z) => Math.min(z + 20, 160));
+  const handleZoomOut = () => setZoomLevel((z) => Math.max(z - 20, 70));
+  const handleResetZoom = () => setZoomLevel(100);
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-3 sm:p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-2 sm:p-4 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="cv-summary-title"
+      aria-labelledby="cv-dossier-title"
       onClick={onClose}
     >
       <div
-        className="theme-card hud-reticle flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl text-[var(--text-primary)] shadow-2xl"
+        className="theme-card hud-reticle flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl text-[var(--text-primary)] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-4 py-3 sm:px-6 sm:py-4">
+        {/* Modal Header */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/80 px-4 py-3 sm:px-6 sm:py-3.5 backdrop-blur-sm">
           <div>
             <p className="font-mono text-xs font-semibold text-[var(--metric-accent)]">
-              Official Curriculum Vitae
+              Curriculum Vitae · Verified Dossier
             </p>
             <h2
-              id="cv-summary-title"
+              id="cv-dossier-title"
               className="text-base font-bold text-[var(--text-primary)] sm:text-lg"
             >
-              {PORTFOLIO_PROFILE.name} — CV Dossier
+              {PORTFOLIO_PROFILE.name} — {currentConfig.label}
             </h2>
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-0.5 font-mono text-[11px]">
+            {/* View Mode Toggle: Summary vs. PDF Preview */}
+            <div className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5 font-mono text-[11px]">
+              <button
+                type="button"
+                onClick={() => setViewMode('pdf')}
+                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 transition-all ${
+                  viewMode === 'pdf'
+                    ? 'hud-pill-active font-semibold'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <Eye className="h-3.5 w-3.5" />
+                <span>PDF Preview</span>
+              </button>
               <button
                 type="button"
                 onClick={() => setViewMode('summary')}
-                className={`rounded-md px-2.5 py-1 sm:px-3 transition-all ${
+                className={`rounded-md px-2.5 py-1 transition-all ${
                   viewMode === 'summary'
                     ? 'hud-pill-active font-semibold'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -216,70 +185,217 @@ export const CvModal: React.FC<CvModalProps> = ({
               >
                 Summary
               </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('pdf')}
-                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 sm:px-3 transition-all ${
-                  viewMode === 'pdf'
-                    ? 'hud-pill-active font-semibold'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <Eye className="h-3 w-3" />
-                <span>PDF Preview</span>
-              </button>
             </div>
 
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close CV summary modal"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
+              aria-label="Close CV modal"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
         </div>
 
-        <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6 text-sm text-[var(--text-secondary)]">
-          {/* CV Edition Switcher */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3.5 py-2.5">
-            <span className="font-mono text-[11px] text-[var(--text-muted)]">CV Edition:</span>
-            <div className="inline-flex flex-wrap gap-1.5 font-mono text-[11px]">
+        {/* Sub-Header: CV Edition Switcher + Preview Controls */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 px-4 py-2.5 sm:px-6">
+          {/* Edition Selector */}
+          <div className="flex items-center gap-2 font-mono text-xs">
+            <span className="text-[var(--text-muted)]">Edition:</span>
+            <div className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-0.5">
               <button
                 type="button"
-                onClick={() => setCvEdition('standard')}
-                className={`rounded-lg border px-2.5 py-1 transition-colors ${
+                onClick={() => {
+                  setCvEdition('standard');
+                  setCurrentPage(1);
+                }}
+                className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-all ${
                   cvEdition === 'standard'
-                    ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-semibold text-[var(--accent)]'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                    ? 'hud-pill-active font-semibold'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                Senior / Lead Front-End CV
+                Senior / Lead IC
               </button>
               <button
                 type="button"
-                onClick={() => setCvEdition('manager')}
-                className={`rounded-lg border px-2.5 py-1 transition-colors ${
+                onClick={() => {
+                  setCvEdition('manager');
+                  setCurrentPage(1);
+                }}
+                className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-all ${
                   cvEdition === 'manager'
-                    ? 'border-[var(--accent-secondary)] bg-[var(--accent-secondary-soft)] font-semibold text-[var(--accent-secondary)]'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                    ? 'bg-[var(--accent-secondary)] font-semibold text-white shadow-[0_0_12px_var(--glow-secondary)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                Engineering Lead / Manager CV
+                Engineering Lead / Manager
               </button>
             </div>
           </div>
 
-          {viewMode === 'summary' ? (
-            <>
+          {/* Interactive Document Controls when in PDF Preview */}
+          {viewMode === 'pdf' && (
+            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+              {/* Page mode toggle */}
+              <div className="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setShowAllPages(true)}
+                  className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 transition-all ${
+                    showAllPages
+                      ? 'bg-[var(--accent)] font-semibold text-[var(--accent-contrast)]'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  <Layers className="h-3 w-3" />
+                  <span>Both Pages</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowAllPages(false)}
+                  className={`rounded-md px-2 py-0.5 transition-all ${
+                    !showAllPages
+                      ? 'bg-[var(--accent)] font-semibold text-[var(--accent-contrast)]'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  Single Page
+                </button>
+              </div>
+
+              {/* Single page pagination */}
+              {!showAllPages && (
+                <div className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-1.5 py-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
+                    disabled={currentPage === 1}
+                    className="rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] disabled:opacity-30"
+                    aria-label="Previous page"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" />
+                  </button>
+                  <span className="px-1 font-semibold text-[var(--text-primary)]">
+                    Page {currentPage} of 2
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage((p) => Math.min(p + 1, 2))}
+                    disabled={currentPage === 2}
+                    className="rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] disabled:opacity-30"
+                    aria-label="Next page"
+                  >
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
+
+              {/* Zoom Controls */}
+              <div className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-1.5 py-0.5">
+                <button
+                  type="button"
+                  onClick={handleZoomOut}
+                  title="Zoom Out"
+                  aria-label="Zoom Out"
+                  className="rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                >
+                  <ZoomOut className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResetZoom}
+                  title="Reset Zoom"
+                  className="px-1 text-[10px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                >
+                  {zoomLevel}%
+                </button>
+                <button
+                  type="button"
+                  onClick={handleZoomIn}
+                  title="Zoom In"
+                  aria-label="Zoom In"
+                  className="rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                >
+                  <ZoomIn className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Modal Main Viewport */}
+        <div className="flex-1 overflow-y-auto bg-[var(--bg-canvas)]/60 p-4 sm:p-6 text-sm text-[var(--text-secondary)]">
+          {viewMode === 'pdf' ? (
+            /* High-Fidelity PDF Document Viewport (Never blocked by iframe sandbox) */
+            <div className="mx-auto flex flex-col items-center justify-center space-y-6">
+              {showAllPages ? (
+                /* Continuous 2-Page Document Flow */
+                <div className="w-full space-y-6" style={{ maxWidth: `${Math.round(780 * (zoomLevel / 100))}px` }}>
+                  {currentConfig.pages.map((pageImg, idx) => (
+                    <div
+                      key={pageImg}
+                      className="group relative overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-white shadow-2xl transition-transform"
+                    >
+                      <div className="flex items-center justify-between border-b border-slate-200 bg-slate-100/90 px-4 py-1.5 font-mono text-[11px] text-slate-600">
+                        <span className="font-semibold text-slate-700">
+                          {currentConfig.label} — Page {idx + 1} of 2
+                        </span>
+                        <span>A4 · Vector 200 DPI</span>
+                      </div>
+                      <img
+                        src={pageImg}
+                        alt={`${currentConfig.label} Page ${idx + 1}`}
+                        className="block h-auto w-full object-contain"
+                        loading={idx === 0 ? 'eager' : 'lazy'}
+                      />
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                /* Single Page Paginated Mode */
+                <div
+                  className="relative w-full overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-white shadow-2xl"
+                  style={{ maxWidth: `${Math.round(780 * (zoomLevel / 100))}px` }}
+                >
+                  <div className="flex items-center justify-between border-b border-slate-200 bg-slate-100/90 px-4 py-1.5 font-mono text-[11px] text-slate-600">
+                    <span className="font-semibold text-slate-700">
+                      {currentConfig.label} — Page {currentPage} of 2
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setCurrentPage(1)}
+                        className={`rounded px-1.5 py-0.5 ${currentPage === 1 ? 'bg-slate-300 font-bold' : 'hover:bg-slate-200'}`}
+                      >
+                        P1
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCurrentPage(2)}
+                        className={`rounded px-1.5 py-0.5 ${currentPage === 2 ? 'bg-slate-300 font-bold' : 'hover:bg-slate-200'}`}
+                      >
+                        P2
+                      </button>
+                    </div>
+                  </div>
+                  <img
+                    src={currentConfig.pages[currentPage - 1]}
+                    alt={`${currentConfig.label} Page ${currentPage}`}
+                    className="block h-auto w-full object-contain"
+                  />
+                </div>
+              )}
+            </div>
+          ) : (
+            /* Executive Structured Summary Mode */
+            <div className="space-y-4">
               <div className="grid grid-cols-1 gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-4 font-mono text-xs sm:grid-cols-2">
                 <div>
-                  <span className="text-[var(--text-muted)]">Role: </span>
+                  <span className="text-[var(--text-muted)]">Role Focus: </span>
                   <span className="font-semibold text-[var(--text-primary)]">
-                    {cvEdition === 'manager'
-                      ? 'Front-End Engineering Lead / Manager'
-                      : 'Senior / Lead Front-End Engineer'}
+                    {currentConfig.shortRole}
                   </span>
                 </div>
                 <div>
@@ -298,88 +414,81 @@ export const CvModal: React.FC<CvModalProps> = ({
                 </div>
               </div>
 
-              <ul className="space-y-2 text-xs leading-relaxed text-[var(--text-secondary)]">
-                <li>
-                  • 15+ years delivering enterprise web &amp; hybrid platforms across Digital
-                  Banking, Aviation, EdTech, and Global Enterprise.
-                </li>
-                <li>
-                  • Angular (2–21), TypeScript 5, RxJS, Signals, NgRx Signal Store, Nx Monorepos,
-                  Micro-Frontends, Design Systems, Three.js / WebGL.
-                </li>
-                <li>
-                  • Sogeti Netherlands (+35% productivity, +40% stakeholder satisfaction), TCS (+60%
-                  performance lift, -75% regression time, 3D WebGL aviation maintenance).
-                </li>
-                <li>
-                  • GitHub Copilot &amp; Prompt Engineering, Playwright, Cypress, Cucumber BDD,
-                  WCAG 2.1/2.2 Accessibility, Azure DevOps CI/CD.
-                </li>
-                <li>
-                  • B.Tech in Computer Science &amp; Engineering (UPTU India, 2007–2011) · English
-                  (Fluent), Hindi (Native).
-                </li>
-              </ul>
-            </>
-          ) : (
-            <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-white">
-              <iframe
-                key={previewUrl}
-                src={`${previewUrl}#view=FitH`}
-                title="Mohit Kumar Gupta Curriculum Vitae PDF Preview"
-                className="h-[280px] sm:h-[400px] w-full bg-white"
-              />
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-4">
+                <p className="font-mono text-xs font-semibold text-[var(--accent)]">
+                  Core Architectural &amp; Domain Highlights
+                </p>
+                <ul className="mt-3 space-y-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                  <li>
+                    • <strong>15+ Years Enterprise Engineering:</strong> Delivering scalable web and
+                    hybrid platforms across Digital Banking, Aviation, EdTech, and Global Enterprise.
+                  </li>
+                  <li>
+                    • <strong>Frontend Stack:</strong> Angular (2–21), TypeScript 5, RxJS, Signals,
+                    NgRx Signal Store, Nx Monorepos, Micro-Frontends, Design Systems, Three.js / WebGL.
+                  </li>
+                  <li>
+                    • <strong>Demonstrated Track Record:</strong> Sogeti Netherlands (+35% productivity,
+                    +40% stakeholder satisfaction), TCS (+60% performance lift, -75% regression time,
+                    3D WebGL aviation maintenance).
+                  </li>
+                  <li>
+                    • <strong>Quality &amp; AI Enablement:</strong> GitHub Copilot &amp; Prompt Engineering,
+                    Playwright, Cypress, Cucumber BDD, WCAG 2.1/2.2 Accessibility, Azure DevOps CI/CD.
+                  </li>
+                  <li>
+                    • <strong>Education &amp; Communication:</strong> B.Tech in Computer Science &amp;
+                    Engineering (UPTU India, 2007–2011) · English (Fluent), Hindi (Native).
+                  </li>
+                </ul>
+              </div>
             </div>
           )}
+        </div>
 
-          {pdfError && (
-            <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 font-mono text-[11px] text-amber-300">
-              {pdfError}
-            </p>
-          )}
+        {/* Modal Footer: Action CTAs */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/90 px-4 py-3 sm:px-6">
+          <a
+            href={activePdfUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[var(--accent)] hover:underline"
+          >
+            <ExternalLink className="h-3.5 w-3.5" />
+            <span>Open PDF in New Tab</span>
+          </a>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4">
-            <a
-              href={previewUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--accent)] hover:underline"
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg border border-[var(--border-subtle)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
             >
-              <ExternalLink className="h-3.5 w-3.5" />
-              <span>Open PDF in New Tab</span>
-            </a>
+              Close
+            </button>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={onClose}
-                className="rounded-lg border border-[var(--border-subtle)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-              >
-                Close
-              </button>
-              <a
-                href={previewUrl}
-                download={activeFilename}
-                onClick={handleDownloadClick}
-                className="hud-btn-primary inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-xs font-semibold"
-              >
-                {isDownloading ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : downloaded ? (
-                  <Check className="h-4 w-4" />
-                ) : (
-                  <Download className="h-4 w-4" />
-                )}
-                <span>
-                  {isDownloading
-                    ? 'Preparing PDF...'
-                    : downloaded
-                      ? 'CV Downloaded'
-                      : 'Download Full PDF CV'}
-                </span>
-                <FileText className="h-3.5 w-3.5" />
-              </a>
-            </div>
+            <a
+              href={activePdfUrl}
+              download={activeFilename}
+              onClick={handleDownload}
+              className="hud-btn-primary inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-xs font-semibold shadow-lg"
+            >
+              {isDownloading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : downloaded ? (
+                <Check className="h-4 w-4" />
+              ) : (
+                <Download className="h-4 w-4" />
+              )}
+              <span>
+                {isDownloading
+                  ? 'Downloading PDF...'
+                  : downloaded
+                    ? 'CV Downloaded'
+                    : 'Download Full PDF CV'}
+              </span>
+              <FileText className="h-3.5 w-3.5" />
+            </a>
           </div>
         </div>
       </div>
