@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Cloud,
   Lightbulb,
+  Maximize2,
 } from 'lucide-react';
 import { BADGE_JOURNEY, type CareerBadge, type TechCategory } from '../data/portfolioData';
 
@@ -13,87 +14,117 @@ interface CareerJourneyBadgesProps {
   selectedRoleId: string;
   onSelectRole: (timelineId: string) => void;
   onSelectTechCategory?: (category: TechCategory) => void;
+  onOpenPoster?: () => void;
 }
 
 const JOURNEY_HIGHLIGHT_SKILLS: {
   id: string;
   label: string;
+  subLabel?: string;
   category: TechCategory;
 }[] = [
-  { id: 'angular', label: 'Angular', category: 'Frontend & State' },
+  { id: 'angular', label: 'Angular', category: 'Front-End' },
   { id: 'nx', label: 'Nx', category: 'Architecture' },
-  { id: 'wcag', label: 'Accessibility (WCAG)', category: 'Architecture' },
-  { id: 'playwright', label: 'Testing (Playwright)', category: 'Testing & CI/CD' },
-  { id: 'azure', label: 'Azure DevOps', category: 'Testing & CI/CD' },
-  { id: 'analytics', label: 'Analytics', category: 'AI & Data Viz' },
-  { id: 'innovation', label: 'Innovation', category: 'AI & Data Viz' },
+  { id: 'wcag', label: 'Accessibility', subLabel: '(WCAG)', category: 'Architecture' },
+  { id: 'playwright', label: 'Testing', subLabel: '(Playwright)', category: 'Testing' },
+  { id: 'azure', label: 'Azure DevOps', category: 'Engineering & Delivery' },
+  { id: 'analytics', label: 'Analytics', category: 'UI, Analytics & Viz' },
+  { id: 'innovation', label: 'Innovation', category: 'AI-Assisted Engineering' },
 ];
 
-const getBadgeToneClasses = (tone: CareerBadge['tone'], active: boolean) => {
+const getBadgeStyleConfig = (tone: CareerBadge['tone']) => {
   switch (tone) {
     case 'purple':
       return {
-        strap: 'from-indigo-800 via-purple-700 to-purple-500',
-        borderGrad: 'from-[#B026FF] via-fuchsia-400 to-amber-400',
-        topBar: 'from-purple-500 via-fuchsia-500 to-amber-400',
-        ribbon:
-          'from-[#7C3AED] via-[#9333EA] to-fuchsia-600 shadow-[0_0_24px_rgba(176,38,255,0.5)]',
-        glow: active
-          ? 'shadow-[0_0_38px_rgba(176,38,255,0.62)] ring-1 ring-purple-300/60'
-          : 'shadow-[0_0_24px_rgba(176,38,255,0.28)] group-hover/badge:shadow-[0_0_34px_rgba(176,38,255,0.5)]',
-        photoBorder: 'border-purple-400/50',
+        topWaveFill: '#7C3AED',
+        topWaveAccent: '#5B21B6',
+        bottomWaveFill: '#6D28D9',
+        bottomWaveHighlight: '#8B5CF6',
+        brushGradStart: '#5B21B6',
+        brushGradEnd: '#8B5CF6',
+        ringActive: 'ring-[#7C3AED]/45 border-[#7C3AED]',
       };
     case 'rose':
       return {
-        strap: 'from-blue-800 via-indigo-700 to-rose-600',
-        borderGrad: 'from-[#FF2E93] via-[#B026FF] to-[#00F0FF]',
-        topBar: 'from-cyan-400 via-purple-500 to-rose-500',
-        ribbon:
-          'from-rose-600 via-red-500 to-pink-600 shadow-[0_0_24px_rgba(244,63,94,0.48)]',
-        glow: active
-          ? 'shadow-[0_0_38px_rgba(255,46,147,0.58)] ring-1 ring-rose-300/60'
-          : 'shadow-[0_0_24px_rgba(255,46,147,0.25)] group-hover/badge:shadow-[0_0_34px_rgba(255,46,147,0.46)]',
-        photoBorder: 'border-rose-400/50',
+        topWaveFill: '#E2E8F0',
+        topWaveAccent: '#CBD5E1',
+        bottomWaveFill: '#DC2626',
+        bottomWaveHighlight: '#EF4444',
+        brushGradStart: '#B91C1C',
+        brushGradEnd: '#EF4444',
+        ringActive: 'ring-[#DC2626]/45 border-[#DC2626]',
       };
     case 'emerald':
       return {
-        strap: 'from-sky-800 via-teal-700 to-[#00FF9D]/85',
-        borderGrad: 'from-[#00FF9D] via-teal-400 to-[#00F0FF]',
-        topBar: 'from-cyan-400 via-teal-400 to-[#00FF9D]',
-        ribbon:
-          'from-teal-500 via-cyan-500 to-[#00FF9D] shadow-[0_0_24px_rgba(0,255,157,0.45)]',
-        glow: active
-          ? 'shadow-[0_0_38px_rgba(0,255,157,0.6)] ring-1 ring-emerald-300/60'
-          : 'shadow-[0_0_24px_rgba(0,255,157,0.25)] group-hover/badge:shadow-[0_0_34px_rgba(0,255,157,0.46)]',
-        photoBorder: 'border-emerald-400/55',
+        topWaveFill: '#DBEAFE',
+        topWaveAccent: '#BFDBFE',
+        bottomWaveFill: '#0891B2',
+        bottomWaveHighlight: '#22D3EE',
+        brushGradStart: '#0E7490',
+        brushGradEnd: '#06B6D4',
+        ringActive: 'ring-[#0891B2]/45 border-[#0891B2]',
       };
     default:
       return {
-        strap: 'from-blue-900 via-sky-700 to-[#00F0FF]',
-        borderGrad: 'from-[#00F0FF] via-sky-400 to-blue-500',
-        topBar: 'from-sky-400 via-[#00F0FF] to-blue-500',
-        ribbon:
-          'from-blue-600 via-sky-500 to-cyan-500 shadow-[0_0_24px_rgba(0,240,255,0.48)]',
-        glow: active
-          ? 'shadow-[0_0_38px_rgba(0,240,255,0.62)] ring-1 ring-cyan-300/60'
-          : 'shadow-[0_0_24px_rgba(0,240,255,0.26)] group-hover/badge:shadow-[0_0_34px_rgba(0,240,255,0.48)]',
-        photoBorder: 'border-cyan-400/50',
+        topWaveFill: '#1D6FE2',
+        topWaveAccent: '#0284C7',
+        bottomWaveFill: '#1D4ED8',
+        bottomWaveHighlight: '#38BDF8',
+        brushGradStart: '#1D4ED8',
+        brushGradEnd: '#0284C7',
+        ringActive: 'ring-[#1D6FE2]/45 border-[#1D6FE2]',
       };
   }
+};
+
+const LanyardBrandMark: React.FC<{ timelineId: string }> = ({ timelineId }) => {
+  if (timelineId === 'magic') {
+    return (
+      <span className="-rotate-90 inline-flex items-center gap-1 font-display text-[11px] font-bold tracking-wide text-white whitespace-nowrap">
+        <svg viewBox="0 0 16 16" aria-hidden="true" className="h-2.5 w-2.5 shrink-0 fill-[#F97316]">
+          <path d="M8 0 L9.8 6.2 L16 8 L9.8 9.8 L8 16 L6.2 9.8 L0 8 L6.2 6.2 Z" />
+        </svg>
+        <span>Magic</span>
+      </span>
+    );
+  }
+  if (timelineId === 'dell') {
+    return (
+      <span className="-rotate-90 font-display text-[12px] font-extrabold tracking-widest text-white whitespace-nowrap">
+        DELL
+      </span>
+    );
+  }
+  if (timelineId === 'tcs') {
+    return (
+      <span className="font-display text-[13px] font-extrabold tracking-tight bg-gradient-to-r from-[#EC4899] via-[#F97316] to-[#38BDF8] bg-clip-text text-transparent whitespace-nowrap">
+        tcs
+      </span>
+    );
+  }
+  return (
+    <span className="-rotate-90 inline-flex items-center font-display text-[12px] font-bold tracking-tight text-white whitespace-nowrap">
+      soget
+      <span className="relative inline-block">
+        i
+        <span
+          aria-hidden="true"
+          className="absolute -top-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#F97316]"
+        />
+      </span>
+    </span>
+  );
 };
 
 const CompanyHeaderMark: React.FC<{ badge: CareerBadge }> = ({ badge }) => {
   if (badge.timelineId === 'magic') {
     return (
-      <div className="flex min-h-[44px] items-center justify-center gap-1.5">
-        <span className="font-display text-base font-bold tracking-tight text-white">
+      <div className="flex min-h-[40px] items-center justify-center gap-1">
+        <span className="font-display text-[15px] font-bold tracking-tight text-[#0F295C]">
           MagicSoftware
         </span>
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 shrink-0 text-amber-400">
-          <path
-            fill="currentColor"
-            d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6Z"
-          />
+        <svg viewBox="0 0 20 20" aria-hidden="true" className="h-3.5 w-3.5 shrink-0 fill-[#F97316]">
+          <path d="M10 0 L12.4 7.6 L20 10 L12.4 12.4 L10 20 L7.6 12.4 L0 10 L7.6 7.6 Z" />
         </svg>
       </div>
     );
@@ -101,9 +132,9 @@ const CompanyHeaderMark: React.FC<{ badge: CareerBadge }> = ({ badge }) => {
 
   if (badge.timelineId === 'dell') {
     return (
-      <div className="flex min-h-[44px] items-center justify-center">
-        <span className="font-display text-xl font-extrabold tracking-widest text-[#00F0FF] drop-shadow-[0_0_10px_rgba(0,240,255,0.45)]">
-          DELL
+      <div className="flex min-h-[40px] items-center justify-center">
+        <span className="font-display text-[22px] font-black tracking-wider text-[#007DB8]">
+          D<span className="inline-block -rotate-12">E</span>LL
         </span>
       </div>
     );
@@ -111,11 +142,11 @@ const CompanyHeaderMark: React.FC<{ badge: CareerBadge }> = ({ badge }) => {
 
   if (badge.timelineId === 'tcs') {
     return (
-      <div className="flex min-h-[44px] items-center justify-center gap-2">
-        <span className="bg-gradient-to-r from-[#FF2E93] via-purple-400 to-[#00F0FF] bg-clip-text font-display text-xl font-extrabold tracking-tight text-transparent">
+      <div className="flex min-h-[40px] items-center justify-center gap-2">
+        <span className="font-display text-[20px] font-extrabold tracking-tight bg-gradient-to-r from-[#EC4899] via-[#E11D48] to-[#3B82F6] bg-clip-text text-transparent">
           tcs
         </span>
-        <div className="border-l border-slate-600 pl-2 text-left font-mono text-[8px] font-bold leading-tight text-cyan-200">
+        <div className="border-l border-slate-300 pl-2 text-left font-sans text-[7px] font-bold leading-tight text-[#0369A1]">
           <div>TATA</div>
           <div>CONSULTANCY</div>
           <div>SERVICES</div>
@@ -125,57 +156,127 @@ const CompanyHeaderMark: React.FC<{ badge: CareerBadge }> = ({ badge }) => {
   }
 
   return (
-    <div className="flex min-h-[44px] flex-col items-center justify-center">
-      <span className="font-display text-xl font-bold tracking-tight text-[#00F0FF]">
-        sogeti
+    <div className="flex min-h-[40px] flex-col items-center justify-center">
+      <span className="font-display text-[21px] font-bold leading-none tracking-tight text-[#0070AD]">
+        soget
+        <span className="relative inline-block">
+          i
+          <span
+            aria-hidden="true"
+            className="absolute top-[1px] left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#F97316]"
+          />
+        </span>
       </span>
-      <span className="font-mono text-[9px] text-emerald-200">part of Capgemini ♠</span>
+      <span className="mt-0.5 inline-flex items-center gap-1 font-sans text-[8.5px] font-medium text-[#0284C7]">
+        <span>part of</span>
+        <span className="italic font-semibold">Capgemini</span>
+      </span>
     </div>
   );
 };
 
-const renderMiniSkillIcon = (id: string) => {
+const BrushStrokeRibbon: React.FC<{
+  label: string;
+  startColor: string;
+  endColor: string;
+  gradId: string;
+  isSelected: boolean;
+}> = ({ label, startColor, endColor, gradId, isSelected }) => {
+  const words = label.split(' ');
+  const splitTwoLines = label.length > 15 && words.length >= 3;
+
+  return (
+    <div
+      className={`relative flex h-12 w-[178px] items-center justify-center transition-transform duration-200 group-hover/badge:scale-105 ${
+        isSelected ? 'scale-105 drop-shadow-[0_6px_14px_rgba(15,41,92,0.28)]' : 'drop-shadow-[0_4px_8px_rgba(15,41,92,0.18)]'
+      }`}
+    >
+      <svg
+        viewBox="0 0 220 62"
+        aria-hidden="true"
+        className="absolute inset-0 h-full w-full overflow-visible"
+      >
+        <defs>
+          <linearGradient id={gradId} x1="0%" y1="30%" x2="100%" y2="70%">
+            <stop offset="0%" stopColor={startColor} />
+            <stop offset="100%" stopColor={endColor} />
+          </linearGradient>
+        </defs>
+        {/* Jagged Painterly Brushstroke Shape */}
+        <path
+          d="M14 22 L4 17 L28 11 L195 4 L214 10 L199 17 L218 24 L203 33 L215 41 L191 49 L198 55 L26 59 L6 52 L19 45 L3 38 L18 30 Z"
+          fill={`url(#${gradId})`}
+        />
+        <path
+          d="M28 15 L188 9 M22 52 L182 47"
+          stroke="rgba(255,255,255,0.25)"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+        />
+      </svg>
+      <span className="relative z-10 px-4 text-center font-display text-[13px] font-bold italic leading-tight tracking-tight text-white">
+        {splitTwoLines ? (
+          <>
+            {words.slice(0, 2).join(' ')}
+            <br />
+            {words.slice(2).join(' ')}
+          </>
+        ) : label === 'Broader Impact' ? (
+          <>
+            Broader
+            <br />
+            Impact
+          </>
+        ) : (
+          label
+        )}
+      </span>
+    </div>
+  );
+};
+
+const renderSkillPillIcon = (id: string) => {
   switch (id) {
     case 'angular':
       return (
-        <span className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-rose-500/60 bg-rose-500/20 font-mono text-[11px] font-bold text-rose-300">
+        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#DD0031] font-display text-xs font-extrabold text-white shadow-xs">
           A
         </span>
       );
     case 'nx':
       return (
-        <span className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-cyan-400/60 bg-cyan-500/20 font-mono text-[10px] font-bold text-cyan-200">
+        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center font-display text-base font-black tracking-tighter text-[#143055]">
           Nx
         </span>
       );
     case 'wcag':
       return (
-        <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-sky-400/60 bg-sky-500/20 text-sky-300">
-          <Accessibility className="h-3.5 w-3.5" />
+        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1D6FE2] text-white shadow-xs">
+          <Accessibility className="h-4 w-4" />
         </span>
       );
     case 'playwright':
       return (
-        <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-emerald-400/60 bg-emerald-500/20 text-[#00FF9D]">
-          <CheckCircle2 className="h-3.5 w-3.5" />
+        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#16A34A] text-white shadow-xs">
+          <CheckCircle2 className="h-4 w-4" />
         </span>
       );
     case 'azure':
       return (
-        <span className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-cyan-400/60 bg-cyan-500/20 text-cyan-300">
-          <Cloud className="h-3.5 w-3.5" />
+        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center text-[#0284C7]">
+          <Cloud className="h-6 w-6 fill-[#E0F2FE]" />
         </span>
       );
     case 'analytics':
       return (
-        <span className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-purple-400/60 bg-purple-500/20 text-purple-300">
-          <BarChart3 className="h-3.5 w-3.5" />
+        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center text-[#1D6FE2]">
+          <BarChart3 className="h-6 w-6" />
         </span>
       );
     default:
       return (
-        <span className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-amber-400/60 bg-amber-500/20 text-amber-300">
-          <Lightbulb className="h-3.5 w-3.5" />
+        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center text-[#F59E0B]">
+          <Lightbulb className="h-6 w-6 fill-[#FEF3C7]" />
         </span>
       );
   }
@@ -185,198 +286,253 @@ export const CareerJourneyBadges: React.FC<CareerJourneyBadgesProps> = ({
   selectedRoleId,
   onSelectRole,
   onSelectTechCategory,
+  onOpenPoster,
 }) => {
   return (
-    <div className="neon-border-flow mt-8 rounded-3xl bg-gradient-to-r from-[#00F0FF]/80 via-[#B026FF]/75 to-[#00FF9D]/75 p-[1.5px] shadow-[0_0_44px_rgba(0,240,255,0.18)]">
-      <div className="relative overflow-hidden rounded-[23px] bg-[#050816]/95 px-5 py-8 backdrop-blur-xl sm:px-8">
-        {/* Horizontal Cyber Laser Sweep */}
-        <div
-          aria-hidden="true"
-          className="cyber-scan-horizontal pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-[#B026FF]/10 to-transparent"
-        />
+    <div className="cyber-glow-card relative mt-8 overflow-hidden rounded-3xl border border-[#BFDBFE] bg-gradient-to-br from-[#F7FAFF] via-[#EBF3FF] to-[#DCE9FC] px-4 py-7 shadow-[0_14px_40px_rgba(15,41,92,0.16)] sm:px-8 sm:py-9">
+      {/* Exact Sweeping Corner Blue/Amber Waves & Halftone Matrix from Reference Design */}
+      <svg
+        viewBox="0 0 1200 720"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 h-full w-full"
+      >
+        {/* Top-left blue & orange ribbon swoosh */}
+        <path d="M0 0 L240 0 C150 55 75 98 0 140 Z" fill="#0B3B96" />
+        <path d="M0 98 C75 62 155 24 235 0 L262 0 C172 42 92 84 0 124 Z" fill="#F59E0B" />
+        <path d="M195 0 C125 38 65 72 0 104 L0 74 C60 44 115 18 160 0 Z" fill="#2563EB" />
 
-        {/* Ambient Radial Corner Halos */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-20 left-1/4 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(0,240,255,0.16),transparent_70%)] blur-2xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-20 right-1/4 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(176,38,255,0.18),transparent_70%)] blur-2xl"
-        />
+        {/* Bottom-left sweeping wave */}
+        <path d="M0 575 C95 625 185 675 295 720 L0 720 Z" fill="#0B3B96" />
+        <path d="M0 605 C95 645 180 684 265 720 L232 720 C155 685 78 650 0 622 Z" fill="#F59E0B" />
+        <path d="M0 632 C85 668 158 696 225 720 L145 720 C90 698 42 678 0 660 Z" fill="#2563EB" />
 
-        {/* Header Lockup matching Image 1 */}
-        <div className="relative z-10 text-center">
-          <p className="font-display text-2xl font-bold text-white sm:text-3xl">
-            Mohit Kumar{' '}
-            <span className="bg-gradient-to-r from-[#00F0FF] to-[#B026FF] bg-clip-text text-transparent">
-              Gupta
-            </span>
+        {/* Bottom-right sweeping wave */}
+        <path d="M905 720 C1025 668 1120 622 1200 570 L1200 720 Z" fill="#0B3B96" />
+        <path d="M935 720 C1038 674 1125 634 1200 594 L1200 614 C1128 652 1045 686 968 720 Z" fill="#F59E0B" />
+        <path d="M980 720 C1065 682 1138 648 1200 618 L1200 658 C1140 685 1075 706 1025 720 Z" fill="#1D6FE2" />
+
+        {/* Top-right subtle halftone dot cluster */}
+        <g fill="#93C5FD" fillOpacity="0.4">
+          {[0, 1, 2, 3, 4, 5].map((col) =>
+            [0, 1, 2, 3].map((row) => (
+              <circle key={`${col}-${row}`} cx={1075 + col * 18} cy={22 + row * 18} r="4" />
+            ))
+          )}
+        </g>
+      </svg>
+
+      {onOpenPoster && (
+        <button
+          type="button"
+          onClick={onOpenPoster}
+          aria-label="Open original Career Journey infographic fullscreen"
+          className="absolute top-3.5 right-3.5 z-20 inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-white/85 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-[#0E3173] shadow-xs backdrop-blur-sm transition-colors hover:border-[#1D6FE2] hover:text-[#1D6FE2]"
+        >
+          <Maximize2 className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">View Poster</span>
+        </button>
+      )}
+
+      {/* Exact Top Banner Title & Tagline */}
+      <div className="relative z-10 text-center">
+        <h2 className="font-display text-2xl font-extrabold tracking-tight text-[#0E3173] sm:text-4xl">
+          Mohit Kumar Gupta
+        </h2>
+        <p className="mt-1 font-display text-xs font-semibold text-[#153E82] sm:text-base">
+          Senior / Lead Front-End Engineer &nbsp;|&nbsp; Angular • Nx • Scalable UI Architecture
+        </p>
+
+        <div className="mx-auto mt-2.5 flex max-w-4xl items-center justify-center gap-3 sm:gap-5">
+          <span className="hidden h-[1.5px] flex-1 bg-[#1D6FE2]/65 sm:block" />
+          <p className="font-display text-xs font-semibold italic tracking-wide text-[#0E3173] sm:text-base">
+            Think Again, and Try Again, everything is possible!
           </p>
-          <p className="mt-1 font-display text-xs font-semibold text-slate-300 sm:text-sm">
-            Senior / Lead Front-End Engineer <span className="text-[#00F0FF]">|</span> Angular • Nx •
-            Scalable UI Architecture
-          </p>
-
-          <div className="mt-3.5 flex items-center justify-center gap-4">
-            <span
-              aria-hidden="true"
-              className="hidden h-[1.5px] flex-1 bg-gradient-to-r from-transparent via-[#00F0FF]/55 to-[#00F0FF] sm:block"
-            />
-            <p className="font-display text-sm italic text-cyan-200 sm:text-base">
-              Think Again, and Try Again, everything is possible!
-            </p>
-            <span
-              aria-hidden="true"
-              className="hidden h-[1.5px] flex-1 bg-gradient-to-l from-transparent via-[#B026FF]/55 to-[#B026FF] sm:block"
-            />
-          </div>
+          <span className="hidden h-[1.5px] flex-1 bg-[#1D6FE2]/65 sm:block" />
         </div>
+      </div>
 
-        {/* 4 Hanging Cyber-Lanyard ID Badges */}
-        <div className="relative z-10 mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-7">
-          {BADGE_JOURNEY.map((badge, index) => {
-            const isSelected = selectedRoleId === badge.timelineId;
-            const styles = getBadgeToneClasses(badge.tone, isSelected);
-            return (
-              <div
-                key={badge.timelineId}
-                className="group/badge relative flex flex-col items-center"
-              >
-                {/* Inter-Badge Animated Progression Arrow */}
-                {index < BADGE_JOURNEY.length - 1 && (
-                  <ChevronRight
-                    aria-hidden="true"
-                    className="animate-chevron-flow pointer-events-none absolute top-[54%] -right-5 hidden h-7 w-7 -translate-y-1/2 text-[#00F0FF] drop-shadow-[0_0_12px_rgba(0,240,255,0.9)] lg:block"
-                  />
-                )}
+      {/* 4 Hanging Lanyard ID Badges + Chevron Connectors + Brushstroke Ribbons */}
+      <div className="relative z-10 mt-6 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-7">
+        {BADGE_JOURNEY.map((badge, index) => {
+          const isSelected = selectedRoleId === badge.timelineId;
+          const style = getBadgeStyleConfig(badge.tone);
 
-                {/* Hanging Lanyard Assembly (Sways Smoothly on Hover) */}
-                <div className="lanyard-swing flex w-full flex-col items-center">
-                  {/* Branded Lanyard Strap */}
-                  <div
-                    className={`flex h-12 w-11 items-center justify-center rounded-t-md bg-gradient-to-b ${styles.strap} shadow-[0_4px_14px_rgba(0,0,0,0.6)]`}
-                  >
-                    <span className="-rotate-90 font-mono text-[10px] font-bold tracking-wider text-white/95 whitespace-nowrap">
-                      {badge.lanyardLabel}
-                    </span>
-                  </div>
+          return (
+            <div key={badge.timelineId} className="group/badge relative flex flex-col items-center">
+              {index < BADGE_JOURNEY.length - 1 && (
+                <ChevronRight
+                  aria-hidden="true"
+                  strokeWidth={3.5}
+                  className="pointer-events-none absolute top-[46%] -right-5 hidden h-7 w-7 -translate-y-1/2 text-[#0E3E9E] lg:block"
+                />
+              )}
 
-                  {/* Gold Metallic Carabiner Clasp SVG */}
-                  <svg
-                    viewBox="0 0 44 22"
-                    aria-hidden="true"
-                    className="-mt-1 h-5 w-11 shrink-0 drop-shadow-[0_2px_6px_rgba(251,191,36,0.45)]"
-                  >
-                    <rect x="14" y="1" width="16" height="6" rx="2" fill="#f59e0b" />
-                    <circle
-                      cx="22"
-                      cy="12"
-                      r="5.5"
-                      fill="#fbbf24"
-                      stroke="#78350f"
-                      strokeWidth="1.5"
-                    />
-                    <rect x="16" y="15" width="12" height="5" rx="1.5" fill="#d97706" />
-                  </svg>
-
-                  {/* Glowing Neon-Bordered ID Card */}
-                  <div
-                    className={`neon-border-flow -mt-1 w-full max-w-[252px] rounded-2xl bg-gradient-to-br ${styles.borderGrad} p-[1.5px] transition-all duration-300 group-hover/badge:-translate-y-1.5 ${styles.glow}`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => onSelectRole(badge.timelineId)}
-                      aria-pressed={isSelected}
-                      className="flex w-full flex-col items-center overflow-hidden rounded-[15px] bg-[#080f24]/95 p-4 text-center"
-                    >
-                      {/* Top Card Neon Accent Strip */}
-                      <div
-                        className={`-mx-4 -mt-4 mb-3 h-1.5 w-[calc(100%+2rem)] bg-gradient-to-r ${styles.topBar}`}
-                      />
-
-                      {/* Stylized Company Logo Header */}
-                      <CompanyHeaderMark badge={badge} />
-
-                      {/* Headshot Frame */}
-                      <div
-                        className={`mt-2 h-28 w-28 overflow-hidden rounded-xl border ${styles.photoBorder} bg-[#05050A] shadow-[0_0_16px_rgba(0,240,255,0.16)]`}
-                      >
-                        <img
-                          src={badge.portrait}
-                          alt={`${badge.companyName} — Mohit Kumar Gupta`}
-                          referrerPolicy="no-referrer"
-                          className="h-full w-full object-cover transition-transform duration-300 group-hover/badge:scale-105"
-                        />
-                      </div>
-
-                      {/* Role & Tenure */}
-                      <p className="mt-3 min-h-[38px] font-display text-xs font-bold leading-snug text-white">
-                        {badge.roleTitle}
-                      </p>
-                      <p className="mt-1 font-mono text-[11px] text-slate-300">{badge.period}</p>
-
-                      {/* Bottom Card Glowing Curve Strip */}
-                      <div
-                        className={`-mx-4 -mb-4 mt-3 h-2.5 w-[calc(100%+2rem)] bg-gradient-to-r ${styles.topBar} opacity-90`}
-                      />
-                    </button>
-                  </div>
+              <div className="lanyard-swing flex w-full flex-col items-center">
+                {/* Navy-Blue Branded Woven Lanyard Strap */}
+                <div className="relative flex h-14 w-11 items-center justify-center overflow-hidden rounded-t-sm bg-gradient-to-b from-[#062269] via-[#0F3F9E] to-[#1A58C8] shadow-md">
+                  <div className="pointer-events-none absolute inset-y-0 left-1 w-px bg-white/15" />
+                  <div className="pointer-events-none absolute inset-y-0 right-1 w-px bg-white/15" />
+                  <LanyardBrandMark timelineId={badge.timelineId} />
                 </div>
 
-                {/* Tilted Action Ribbon */}
+                {/* Gold Metallic Carabiner Clasp */}
+                <svg
+                  viewBox="0 0 48 26"
+                  aria-hidden="true"
+                  className="-mt-1.5 z-10 h-6 w-12 shrink-0 drop-shadow-sm"
+                >
+                  <rect x="15" y="1" width="18" height="7" rx="2.5" fill="#B45309" />
+                  <rect x="16.5" y="2" width="15" height="5" rx="1.5" fill="#FBBF24" />
+                  <circle cx="24" cy="13" r="6" fill="#FDE68A" stroke="#92400E" strokeWidth="1.6" />
+                  <circle cx="24" cy="13" r="3" fill="none" stroke="#B45309" strokeWidth="1" />
+                  <rect x="18" y="17" width="12" height="7" rx="2" fill="#D97706" />
+                  <rect x="20" y="18.5" width="8" height="4" rx="1" fill="#FDE68A" />
+                </svg>
+
+                {/* Glossy White ID Badge Holder */}
                 <button
                   type="button"
                   onClick={() => onSelectRole(badge.timelineId)}
-                  className={`mt-3.5 -rotate-2 rounded-lg bg-gradient-to-r ${styles.ribbon} px-4 py-1.5 font-display text-xs font-bold text-white transition-all duration-200 hover:rotate-0 hover:scale-105`}
+                  aria-pressed={isSelected}
+                  className={`relative -mt-1.5 flex w-full max-w-[238px] flex-col items-center overflow-hidden rounded-[20px] border bg-white px-4 pt-3 pb-5 text-center shadow-[0_12px_28px_rgba(15,41,92,0.16)] transition-all duration-200 group-hover/badge:-translate-y-1 ${
+                    isSelected
+                      ? `${style.ringActive} ring-4 shadow-[0_16px_34px_rgba(15,41,92,0.24)]`
+                      : 'border-slate-200/90 hover:border-blue-300'
+                  }`}
                 >
-                  {badge.actionRibbon}
-                </button>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* 7-Item Skill Bar matching Career Journey Template (Image 1) */}
-        <div className="relative z-10 mt-8 neon-border-flow rounded-2xl bg-gradient-to-r from-[#00F0FF]/75 via-[#B026FF]/65 to-[#00FF9D]/75 p-[1.5px] shadow-[0_0_24px_rgba(0,240,255,0.16)]">
-          <div className="hud-chamfer-bar flex flex-wrap items-center justify-center gap-3 bg-[#070d20]/95 px-4 py-3 backdrop-blur-md sm:justify-between sm:px-6">
-            {JOURNEY_HIGHLIGHT_SKILLS.map((skill, idx) => (
-              <React.Fragment key={skill.id}>
-                <button
-                  type="button"
-                  onClick={() => onSelectTechCategory?.(skill.category)}
-                  className="group flex items-center gap-2 rounded-lg px-2 py-1 transition-colors hover:bg-cyan-500/10"
-                >
-                  {renderMiniSkillIcon(skill.id)}
-                  <span className="font-mono text-[11px] font-medium text-slate-200 group-hover:text-[#00F0FF] whitespace-nowrap">
-                    {skill.label}
-                  </span>
-                </button>
-                {idx < JOURNEY_HIGHLIGHT_SKILLS.length - 1 && (
+                  {/* Badge Slot Cutout */}
                   <span
                     aria-hidden="true"
-                    className="hidden h-5 w-px bg-gradient-to-b from-transparent via-amber-400/55 to-transparent lg:block"
+                    className="mb-1.5 h-2 w-10 rounded-full border border-slate-300 bg-slate-100 shadow-inner"
                   />
-                )}
-              </React.Fragment>
-            ))}
-          </div>
-        </div>
 
-        {/* Bottom Motto */}
-        <div className="relative z-10 mt-7 flex items-center justify-center gap-4">
-          <span
-            aria-hidden="true"
-            className="hidden h-[1.5px] flex-1 bg-gradient-to-r from-transparent to-[#00F0FF]/70 sm:block"
-          />
-          <p className="font-mono text-xs font-bold tracking-[0.26em] text-cyan-200 sm:text-sm">
-            BIGGER DREAMS. GREATER IMPACT.
-          </p>
-          <span
-            aria-hidden="true"
-            className="hidden h-[1.5px] flex-1 bg-gradient-to-l from-transparent to-[#B026FF]/70 sm:block"
-          />
+                  {/* Top Curved Color Wave */}
+                  <svg
+                    viewBox="0 0 240 24"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0 left-0 h-5 w-full"
+                  >
+                    <path
+                      d="M0 0 L240 0 L240 12 Q180 24 120 12 Q60 2 0 14 Z"
+                      fill={style.topWaveFill}
+                      fillOpacity="0.92"
+                    />
+                    <path
+                      d="M0 0 L240 0 L240 7 Q160 15 80 8 Q35 4 0 9 Z"
+                      fill={style.topWaveAccent}
+                      fillOpacity="0.55"
+                    />
+                  </svg>
+
+                  {/* Specular Glass Highlight Strip */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 left-2 w-3 bg-gradient-to-r from-white/50 to-transparent"
+                  />
+
+                  <div className="relative z-10 mt-1 w-full">
+                    <CompanyHeaderMark badge={badge} />
+                  </div>
+
+                  {/* Crisp Square Portrait Frame */}
+                  <div className="relative z-10 mt-2 aspect-square w-32 overflow-hidden rounded-lg border border-slate-200 bg-slate-100 shadow-xs">
+                    <img
+                      src={badge.portrait}
+                      alt={`${badge.companyName} — Mohit Kumar Gupta`}
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover/badge:scale-105"
+                    />
+                  </div>
+
+                  <p className="relative z-10 mt-3 flex min-h-[38px] items-center justify-center font-display text-[13px] font-bold leading-snug text-[#0F295C]">
+                    {badge.roleTitle}
+                  </p>
+                  <p className="relative z-10 mt-0.5 font-mono text-[10.5px] font-medium text-slate-500 tabular-nums">
+                    {badge.period}
+                  </p>
+
+                  {/* Bottom Curved Color Wave */}
+                  <svg
+                    viewBox="0 0 240 28"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-0 left-0 h-6 w-full"
+                  >
+                    <path
+                      d="M0 28 L240 28 L240 8 Q170 22 105 14 Q45 6 0 16 Z"
+                      fill={style.bottomWaveHighlight}
+                      fillOpacity="0.55"
+                    />
+                    <path
+                      d="M0 28 L240 28 L240 13 Q175 24 115 16 Q55 8 0 19 Z"
+                      fill={style.bottomWaveFill}
+                    />
+                  </svg>
+                </button>
+              </div>
+
+              {/* Painterly Brushstroke Action Ribbon */}
+              <button
+                type="button"
+                onClick={() => onSelectRole(badge.timelineId)}
+                aria-label={`Inspect ${badge.companyName} — ${badge.actionRibbon}`}
+                className="mt-3 focus-visible:outline-2 focus-visible:outline-[#1D6FE2]"
+              >
+                <BrushStrokeRibbon
+                  label={badge.actionRibbon}
+                  startColor={style.brushGradStart}
+                  endColor={style.brushGradEnd}
+                  gradId={`brush-${badge.timelineId}`}
+                  isSelected={isSelected}
+                />
+              </button>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Frosted White 7-Item Skill Bar with Vertical Gold Dividers */}
+      <div className="relative z-10 mx-auto mt-8 max-w-5xl rounded-2xl border border-blue-200/90 bg-white/90 px-3 py-2.5 shadow-[0_8px_22px_rgba(15,41,92,0.08)] backdrop-blur-sm sm:px-5">
+        <div className="flex flex-wrap items-center justify-center gap-y-2 sm:justify-between">
+          {JOURNEY_HIGHLIGHT_SKILLS.map((skill, idx) => (
+            <React.Fragment key={skill.id}>
+              <button
+                type="button"
+                onClick={() => onSelectTechCategory?.(skill.category)}
+                className="group flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-left transition-colors hover:bg-blue-50/90"
+              >
+                {renderSkillPillIcon(skill.id)}
+                <div className="leading-tight">
+                  <p className="font-display text-xs font-semibold text-[#0F295C] group-hover:text-[#1D6FE2] whitespace-nowrap">
+                    {skill.label}
+                  </p>
+                  {skill.subLabel && (
+                    <p className="font-sans text-[11px] font-medium text-[#1E3A8A] whitespace-nowrap">
+                      {skill.subLabel}
+                    </p>
+                  )}
+                </div>
+              </button>
+              {idx < JOURNEY_HIGHLIGHT_SKILLS.length - 1 && (
+                <span
+                  aria-hidden="true"
+                  className="hidden h-7 w-[1.5px] bg-gradient-to-b from-amber-300 via-amber-500 to-amber-300 md:block"
+                />
+              )}
+            </React.Fragment>
+          ))}
         </div>
+      </div>
+
+      {/* Exact Footer Tagline */}
+      <div className="relative z-10 mx-auto mt-6 flex max-w-3xl items-center justify-center gap-4">
+        <span className="hidden h-[1.5px] flex-1 bg-[#0E3173]/55 sm:block" />
+        <p className="text-center font-display text-xs font-extrabold italic tracking-[0.2em] text-[#0E3173] uppercase sm:text-sm">
+          BIGGER DREAMS. GREATER IMPACT.
+        </p>
+        <span className="hidden h-[1.5px] flex-1 bg-[#0E3173]/55 sm:block" />
       </div>
     </div>
   );

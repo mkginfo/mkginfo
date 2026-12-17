@@ -263,30 +263,33 @@ export const Aircraft3DModal: React.FC<Aircraft3DModalProps> = ({ isOpen, onClos
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#05050A]/90 p-3 sm:p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3 sm:p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="klm-3d-title"
+      aria-labelledby="aviation-3d-title"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl overflow-hidden rounded-2xl border border-emerald-400/40 bg-[#0f1423]"
+        className="theme-card hud-reticle w-full max-w-4xl overflow-hidden rounded-2xl shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3 sm:px-6 sm:py-4">
+        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3 sm:px-6 sm:py-4">
           <div>
-            <p className="font-mono text-xs text-[#00FF9D]">
-              THREE.JS // WEBGL AIRCRAFT TELEMETRY DEMO
+            <p className="font-mono text-xs font-semibold text-[var(--metric-accent)]">
+              Three.js WebGL Aircraft Telemetry Demo
             </p>
-            <h3 id="klm-3d-title" className="text-sm font-bold text-white sm:text-base">
-              KLM Aviation Maintenance (iMech &amp; iVop) — 3D Structural Preview
+            <h3
+              id="aviation-3d-title"
+              className="text-sm font-bold text-[var(--text-primary)] sm:text-base"
+            >
+              Aviation Maintenance Platform — 3D Structural Preview
             </h3>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close 3D aircraft preview"
-            className="inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-lg border border-slate-700 bg-[#05050A] text-slate-300 hover:border-[#00F0FF] hover:text-white shrink-0 ml-2"
+            className="ml-2 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)] sm:h-10 sm:w-10"
           >
             <X className="h-4 w-4" />
           </button>
@@ -294,9 +297,11 @@ export const Aircraft3DModal: React.FC<Aircraft3DModalProps> = ({ isOpen, onClos
 
         <div ref={mountRef} className="h-[280px] sm:h-[420px] max-h-[55vh] w-full bg-[#05050A]" />
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 px-4 py-2.5 sm:px-6 sm:py-3 font-mono text-[11px] sm:text-xs text-slate-400">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] px-4 py-2.5 sm:px-6 sm:py-3 font-mono text-[11px] sm:text-xs text-[var(--text-muted)]">
           <span>Drag to rotate · Scroll to zoom</span>
-          <span className="text-[#00FF9D]">WebGL Holographic Inspection Active</span>
+          <span className="font-semibold text-[var(--metric-accent)]">
+            Interactive 3D Hangar Inspection
+          </span>
         </div>
       </div>
     </div>

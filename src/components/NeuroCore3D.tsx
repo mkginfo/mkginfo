@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Cpu, Rotate3d } from 'lucide-react';
+import { useThemeRoute } from '../context/ThemeContext';
 import { HolographicNeuralCore } from './HolographicNeuralCore';
 
 interface NeuralSpecNode {
@@ -77,6 +78,7 @@ function detectSoftwareGl(): boolean {
 }
 
 export const NeuroCore3D: React.FC = () => {
+  const { theme } = useThemeRoute();
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [activeNode, setActiveNode] = useState<NeuralSpecNode>(NEURAL_SPEC_NODES[0]);
   const [webglFailed, setWebglFailed] = useState(false);
@@ -389,23 +391,30 @@ export const NeuroCore3D: React.FC = () => {
   return (
     <div className="w-full">
       {/* Unobstructed 3D WebGL Neural Core Viewport */}
-      <div className="relative overflow-hidden rounded-xl border border-cyan-500/35 bg-[#050816]">
-        <div className="flex items-center justify-between border-b border-cyan-500/20 bg-[#040713] px-3 py-1.5 font-mono text-[10px]">
-          <span className="inline-flex items-center gap-1.5 text-[#00FF9D]">
+      <div
+        className={`hud-reticle relative overflow-hidden rounded-xl border border-[var(--border-strong)] ${
+          theme === 'light' ? 'bg-[#07111F]' : 'bg-[#050a18]'
+        }`}
+      >
+        <div className="flex items-center justify-between border-b border-cyan-500/20 bg-slate-950/90 px-3 py-1.5 font-mono text-[10px]">
+          <span className="inline-flex items-center gap-1.5 text-[#34D399]">
             <Cpu className="h-3 w-3" />
-            <span>WEBGL NEURO-CORE v3.0</span>
+            <span>Interactive 3D Architecture Core</span>
           </span>
-          <span className="inline-flex items-center gap-1 text-slate-400">
-            <Rotate3d className="h-3 w-3 text-[#00F0FF]" />
+          <span className="inline-flex items-center gap-1 text-slate-300">
+            <Rotate3d className="h-3 w-3 text-[#00CFFF]" />
             <span>Drag to Orbit</span>
           </span>
         </div>
 
-        <div ref={mountRef} className="h-[200px] sm:h-[220px] w-full cursor-grab active:cursor-grabbing" />
+        <div
+          ref={mountRef}
+          className="h-[200px] sm:h-[220px] w-full cursor-grab active:cursor-grabbing"
+        />
       </div>
 
-      {/* Compact Bottom Control Dock (Zero Center Occlusion) */}
-      <div className="mt-3 rounded-xl border border-cyan-500/30 bg-[#050816]/95 p-3">
+      {/* Compact Bottom Control Dock */}
+      <div className="mt-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-3">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
           {NEURAL_SPEC_NODES.map((node) => {
             const selected = activeNode.id === node.id;
@@ -416,8 +425,8 @@ export const NeuroCore3D: React.FC = () => {
                 onClick={() => setActiveNode(node)}
                 className={`rounded-lg border px-2 py-1.5 font-mono text-[10px] font-bold transition-all ${
                   selected
-                    ? node.ringClass
-                    : 'border-slate-700/80 bg-[#070d20] text-slate-300 hover:border-cyan-400/50 hover:text-white'
+                    ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-contrast)] shadow-sm'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 {node.label}
@@ -426,12 +435,14 @@ export const NeuroCore3D: React.FC = () => {
           })}
         </div>
 
-        <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-cyan-500/20 pt-2">
+        <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-2">
           <div className="min-w-0">
-            <p className={`font-mono text-[10px] font-bold ${activeNode.textClass}`}>
+            <p className="font-mono text-[10px] font-bold text-[var(--accent)]">
               {activeNode.short} · {activeNode.metric}
             </p>
-            <p className="mt-0.5 truncate text-[11px] text-slate-300">{activeNode.detail}</p>
+            <p className="mt-0.5 truncate text-[11px] text-[var(--text-secondary)]">
+              {activeNode.detail}
+            </p>
           </div>
         </div>
       </div>

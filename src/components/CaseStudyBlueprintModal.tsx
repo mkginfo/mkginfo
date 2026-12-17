@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Bot, Box, Cpu, Layers, X } from 'lucide-react';
+import { Award, Bot, Box, Compass, Cpu, Layers, UserCheck, X } from 'lucide-react';
 import type { BlueprintNode, CaseStudy } from '../data/portfolioData';
 
 interface CaseStudyBlueprintModalProps {
@@ -39,23 +39,25 @@ export const CaseStudyBlueprintModal: React.FC<CaseStudyBlueprintModalProps> = (
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#05050A]/90 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="blueprint-modal-title"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl overflow-hidden rounded-2xl border border-cyan-500/45 bg-[#080d1d] text-slate-100 shadow-[0_0_50px_rgba(0,240,255,0.22)]"
+        className="theme-card hud-reticle w-full max-w-4xl overflow-hidden rounded-2xl text-[var(--text-primary)] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-cyan-500/20 px-4 py-3 sm:px-6 sm:py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-[var(--border-subtle)] px-4 py-3 sm:px-6 sm:py-4">
           <div>
-            <p className="font-mono text-[11px] text-[#00FF9D] sm:text-xs">
-              Architecture Holo-Blueprint · {study.domain}
+            <p className="font-mono text-[11px] font-semibold text-[var(--metric-accent)] sm:text-xs">
+              Architecture Blueprint · {study.domain}
             </p>
-            <h2 id="blueprint-modal-title" className="mt-0.5 text-lg font-bold text-white sm:text-xl">
+            <h2
+              id="blueprint-modal-title"
+              className="mt-0.5 text-lg font-bold text-[var(--text-primary)] sm:text-xl"
+            >
               {study.title}
             </h2>
           </div>
@@ -64,17 +66,15 @@ export const CaseStudyBlueprintModal: React.FC<CaseStudyBlueprintModalProps> = (
             type="button"
             onClick={onClose}
             aria-label="Close architecture blueprint modal"
-            className="inline-flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg border border-slate-700 bg-[#05050A] text-slate-300 hover:border-[#00F0FF] hover:text-white"
+            className="inline-flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Body */}
-        <div className="max-h-[80vh] space-y-5 overflow-y-auto p-4 sm:p-6">
-          {/* Interactive Topology Pipeline */}
+        <div className="max-h-[82vh] space-y-5 overflow-y-auto p-4 sm:p-6">
           <div>
-            <p className="font-mono text-xs font-semibold text-[#00F0FF]">
+            <p className="font-mono text-xs font-semibold text-[var(--accent)]">
               Interactive System Topology (Select any node to inspect)
             </p>
 
@@ -89,57 +89,85 @@ export const CaseStudyBlueprintModal: React.FC<CaseStudyBlueprintModalProps> = (
                     aria-pressed={isSelected}
                     className={`rounded-xl border p-4 text-left transition-all ${
                       isSelected
-                        ? 'border-[#00F0FF] bg-[#0f1a36] shadow-[0_0_20px_rgba(0,240,255,0.25)]'
-                        : 'border-slate-800 bg-[#05050A]/75 hover:border-cyan-500/45'
+                        ? 'hud-reticle border-[var(--accent)] bg-[var(--accent-soft)] shadow-[0_0_16px_var(--glow-primary)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] hover:border-[var(--border-strong)]'
                     }`}
                   >
-                    <p className="font-mono text-[10px] text-purple-300">
+                    <p className="font-mono text-[10px] font-semibold text-[var(--accent-secondary)]">
                       0{index + 1}. {node.layer}
                     </p>
-                    <p className="mt-1 font-display text-sm font-bold text-white">{node.label}</p>
+                    <p className="mt-1 font-display text-sm font-bold text-[var(--text-primary)]">
+                      {node.label}
+                    </p>
                   </button>
                 );
               })}
             </div>
 
-            {/* Active Node Detail Readout */}
-            <div className="mt-3 rounded-xl border border-cyan-500/30 bg-[#05050A]/80 p-4">
+            <div className="mt-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-4">
               <div className="flex items-start gap-3">
-                <Cpu className="mt-0.5 h-4 w-4 shrink-0 text-[#00F0FF]" />
+                <Cpu className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
                 <div>
-                  <p className="font-mono text-xs font-semibold text-[#00FF9D]">
+                  <p className="font-mono text-xs font-semibold text-[var(--metric-accent)]">
                     {activeNode.label} · {activeNode.layer}
                   </p>
-                  <p className="mt-1 text-sm text-slate-200">{activeNode.detail}</p>
+                  <p className="mt-1 text-sm text-[var(--text-secondary)]">{activeNode.detail}</p>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Challenge vs Solution Split */}
+          {/* 5 Structured Case Study Dimensions */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="rounded-xl border border-slate-800 bg-[#05050A]/65 p-4">
-              <p className="font-mono text-xs font-semibold text-purple-300">Engineering Challenge</p>
-              <p className="mt-2 text-sm leading-relaxed text-slate-300">{study.challenge}</p>
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-4">
+              <p className="flex items-center gap-1.5 font-mono text-xs font-semibold text-[var(--accent-secondary)]">
+                <Compass className="h-3.5 w-3.5" />
+                <span>Business Challenge</span>
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                {study.challenge}
+              </p>
             </div>
 
-            <div className="rounded-xl border border-slate-800 bg-[#05050A]/65 p-4">
-              <p className="flex items-center gap-1.5 font-mono text-xs font-semibold text-[#00FF9D]">
-                <Layers className="h-3.5 w-3.5" />
-                <span>Architectural Solution</span>
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-4">
+              <p className="flex items-center gap-1.5 font-mono text-xs font-semibold text-[var(--accent)]">
+                <Cpu className="h-3.5 w-3.5" />
+                <span>Engineering Approach</span>
               </p>
-              <p className="mt-2 text-sm leading-relaxed text-slate-300">
+              <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                {study.engineeringApproach}
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-4">
+              <p className="flex items-center gap-1.5 font-mono text-xs font-semibold text-[var(--metric-accent)]">
+                <Layers className="h-3.5 w-3.5" />
+                <span>Architecture &amp; Technology</span>
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
                 {study.architectureSolution}
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-4">
+              <p className="flex items-center gap-1.5 font-mono text-xs font-semibold text-[var(--accent)]">
+                <UserCheck className="h-3.5 w-3.5" />
+                <span>My Contribution</span>
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                {study.myContribution}
               </p>
             </div>
           </div>
 
-          {/* Metrics & Stack Summary */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-800 pt-4 text-xs">
-            <div className="font-mono text-slate-300">
-              <span className="text-[#00F0FF]">{study.metrics.join(' · ')}</span>
-              <span className="mx-2 text-slate-600">|</span>
-              <span className="text-slate-400">{study.stack.join(' · ')}</span>
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-4 text-xs">
+            <div className="flex flex-wrap items-center gap-2 font-mono text-[var(--text-secondary)]">
+              <Award className="h-4 w-4 text-[var(--metric-accent)] shrink-0" />
+              <span className="font-semibold text-[var(--metric-accent)]">
+                Verified Outcome: {study.metrics.join(' · ')}
+              </span>
+              <span className="mx-1 text-[var(--text-muted)]">|</span>
+              <span className="text-[var(--text-muted)]">{study.stack.join(' · ')}</span>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
@@ -150,7 +178,7 @@ export const CaseStudyBlueprintModal: React.FC<CaseStudyBlueprintModalProps> = (
                     onClose();
                     onLaunch3D();
                   }}
-                  className="inline-flex items-center gap-2 rounded-lg border border-emerald-400/50 bg-emerald-500/15 px-4 py-2 font-mono text-xs font-semibold text-[#00FF9D] hover:bg-emerald-500/25"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[var(--metric-accent)] bg-[var(--metric-soft)] px-4 py-2 font-mono text-xs font-semibold text-[var(--metric-accent)]"
                 >
                   <Box className="h-4 w-4" />
                   <span>Open 3D Aircraft Model</span>
@@ -162,9 +190,9 @@ export const CaseStudyBlueprintModal: React.FC<CaseStudyBlueprintModalProps> = (
                 onClick={() => {
                   const title = study.title;
                   onClose();
-                  onAskAiTwin(`Tell me about the architecture and metrics of ${title}`);
+                  onAskAiTwin(`Tell me about the architecture and outcomes of ${title}`);
                 }}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#00F0FF] px-4 py-2 font-mono text-xs font-bold text-[#05050A] hover:bg-cyan-300"
+                className="hud-btn-primary inline-flex items-center gap-2 rounded-lg px-4 py-2 font-mono text-xs font-semibold"
               >
                 <Bot className="h-4 w-4" />
                 <span>Ask AI Twin</span>

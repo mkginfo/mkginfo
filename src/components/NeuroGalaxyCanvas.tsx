@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import type { ThemeMode } from '../context/ThemeContext';
 
 interface NeuronNode {
   x: number;
@@ -8,7 +9,7 @@ interface NeuronNode {
   vy: number;
   vz: number;
   radius: number;
-  color: string;
+  colorIndex: number;
   pulseOffset: number;
 }
 
@@ -20,10 +21,50 @@ interface SynapsePacket {
   color: string;
 }
 
-const NEURON_COLORS = ['#00F0FF', '#B026FF', '#00FF9D', '#38BDF8'];
+const THEME_PALETTES: Record<
+  ThemeMode,
+  {
+    nodes: string[];
+    linkStart: string;
+    linkEnd: string;
+    packets: string[];
+    linkAlpha: number;
+    nodeOpacity: number;
+  }
+> = {
+  light: {
+    nodes: ['#0891B2', '#6366F1', '#0284C7', '#059669'],
+    linkStart: '8, 145, 178',
+    linkEnd: '99, 102, 241',
+    packets: ['#0891B2', '#6366F1'],
+    linkAlpha: 0.17,
+    nodeOpacity: 0.55,
+  },
+  dark: {
+    nodes: ['#00CFFF', '#818CF8', '#38BDF8', '#34D399'],
+    linkStart: '0, 207, 255',
+    linkEnd: '129, 140, 248',
+    packets: ['#00CFFF', '#818CF8'],
+    linkAlpha: 0.24,
+    nodeOpacity: 0.78,
+  },
+  cyber: {
+    nodes: ['#00E5FF', '#8B5CF6', '#EC37FF', '#1677FF'],
+    linkStart: '0, 229, 255',
+    linkEnd: '236, 55, 255',
+    packets: ['#00E5FF', '#EC37FF'],
+    linkAlpha: 0.28,
+    nodeOpacity: 0.88,
+  },
+};
 
-export const NeuroGalaxyCanvas: React.FC = () => {
+export const NeuroGalaxyCanvas: React.FC<{ theme: ThemeMode }> = ({ theme }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const themeRef = useRef<ThemeMode>(theme);
+
+  useEffect(() => {
+    themeRef.current = theme;
+  }, [theme]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -49,16 +90,16 @@ export const NeuroGalaxyCanvas: React.FC = () => {
 
     resize();
 
-    const nodeCount = width < 768 ? 38 : 68;
+    const nodeCount = width < 768 ? 34 : 62;
     const nodes: NeuronNode[] = Array.from({ length: nodeCount }, (_, idx) => ({
       x: (Math.random() - 0.5) * width * 1.15,
       y: (Math.random() - 0.5) * height * 1.15,
       z: Math.random() * 600 + 120,
-      vx: (Math.random() - 0.5) * 0.24,
-      vy: (Math.random() - 0.5) * 0.24,
-      vz: (Math.random() - 0.5) * 0.35,
-      radius: Math.random() * 1.7 + 1.1,
-      color: NEURON_COLORS[idx % NEURON_COLORS.length],
+      vx: (Math.random() - 0.5) * 0.22,
+      vy: (Math.random() - 0.5) * 0.22,
+      vz: (Math.random() - 0.5) * 0.32,
+      radius: Math.random() * 1.6 + 1.1,
+      colorIndex: idx % 4,
       pulseOffset: Math.random() * Math.PI * 2,
     }));
 
@@ -69,8 +110,8 @@ export const NeuroGalaxyCanvas: React.FC = () => {
     let targetY = 0;
 
     const onPointerMove = (e: MouseEvent) => {
-      targetX = (e.clientX / Math.max(width, 1) - 0.5) * 44;
-      targetY = (e.clientY / Math.max(height, 1) - 0.5) * 32;
+      targetX = (e.clientX / Math.max(width, 1) - 0.5) * 40;
+      targetY = (e.clientY / Math.max(height, 1) - 0.5) * 28;
     };
 
     window.addEventListener('mousemove', onPointerMove, { passive: true });
@@ -84,6 +125,7 @@ export const NeuroGalaxyCanvas: React.FC = () => {
       pointerX += (targetX - pointerX) * 0.05;
       pointerY += (targetY - pointerY) * 0.05;
 
+      const palette = THEME_PALETTES[themeRef.current];
       ctx.clearRect(0, 0, width, height);
 
       const cx = width * 0.5;
@@ -116,7 +158,6 @@ export const NeuroGalaxyCanvas: React.FC = () => {
         };
       });
 
-      // Draw neural synaptic links
       for (let i = 0; i < projected.length; i += 1) {
         const a = projected[i];
         for (let j = i + 1; j < projected.length; j += 1) {
@@ -126,10 +167,10 @@ export const NeuroGalaxyCanvas: React.FC = () => {
           const dist = Math.hypot(dx, dy);
 
           if (dist < maxLinkDist) {
-            const alpha = (1 - dist / maxLinkDist) * 0.26;
+            const alpha = (1 - dist / maxLinkDist) * palette.linkAlpha;
             const grad = ctx.createLinearGradient(a.sx, a.sy, b.sx, b.sy);
-            grad.addColorStop(0, `rgba(0, 240, 255, ${alpha})`);
-            grad.addColorStop(1, `rgba(176, 38, 255, ${alpha * 0.9})`);
+            grad.addColorStop(0, `rgba(${palette.linkStart}, ${alpha})`);
+            grad.addColorStop(1, `rgba(${palette.linkEnd}, ${alpha * 0.9})`);
 
             ctx.beginPath();
             ctx.moveTo(a.sx, a.sy);
@@ -138,21 +179,19 @@ export const NeuroGalaxyCanvas: React.FC = () => {
             ctx.lineWidth = 0.85;
             ctx.stroke();
 
-            // Occasionally spawn an electric synaptic packet along active links
-            if (animate && packets.length < 18 && Math.random() < 0.0025) {
+            if (animate && packets.length < 16 && Math.random() < 0.0022) {
               packets.push({
                 fromIdx: i,
                 toIdx: j,
                 progress: 0,
-                speed: 0.018 + Math.random() * 0.022,
-                color: Math.random() > 0.45 ? '#00F0FF' : '#00FF9D',
+                speed: 0.016 + Math.random() * 0.02,
+                color: Math.random() > 0.45 ? palette.packets[0] : palette.packets[1],
               });
             }
           }
         }
       }
 
-      // Draw traveling synaptic signal packets
       for (let p = packets.length - 1; p >= 0; p -= 1) {
         const pkt = packets[p];
         pkt.progress += pkt.speed;
@@ -170,27 +209,29 @@ export const NeuroGalaxyCanvas: React.FC = () => {
         const py = a.sy + (b.sy - a.sy) * pkt.progress;
 
         ctx.beginPath();
-        ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+        ctx.arc(px, py, 2.1, 0, Math.PI * 2);
         ctx.fillStyle = pkt.color;
         ctx.shadowColor = pkt.color;
-        ctx.shadowBlur = 10;
+        ctx.shadowBlur = themeRef.current === 'light' ? 4 : 10;
         ctx.fill();
         ctx.shadowBlur = 0;
       }
 
-      // Draw glowing neuron nodes
+      ctx.globalAlpha = palette.nodeOpacity;
       for (let i = 0; i < projected.length; i += 1) {
         const p = projected[i];
+        const color = palette.nodes[p.node.colorIndex];
         const pulse = 0.72 + 0.28 * Math.sin(tickCount * 0.03 + p.node.pulseOffset);
         const r = Math.max(0.8, p.node.radius * p.scale * 1.45 * pulse);
 
         ctx.beginPath();
         ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
-        ctx.fillStyle = p.node.color;
-        ctx.shadowColor = p.node.color;
-        ctx.shadowBlur = 10 * p.scale;
+        ctx.fillStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = themeRef.current === 'light' ? 4 : 10 * p.scale;
         ctx.fill();
       }
+      ctx.globalAlpha = 1;
       ctx.shadowBlur = 0;
     };
 
@@ -215,7 +256,7 @@ export const NeuroGalaxyCanvas: React.FC = () => {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 opacity-75"
+      className="pointer-events-none fixed inset-0 z-0 opacity-85"
     />
   );
 };

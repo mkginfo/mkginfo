@@ -1,26 +1,42 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en" data-theme="dark" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MKG // ARCHITECT — Mohit Kumar Gupta</title>
+    <title>Mohit Kumar Gupta — Frontend Architect &amp; Engineering Lead</title>
     <meta
       name="description"
       content="Mohit Kumar Gupta — Senior / Lead Front-End Engineer & Frontend Architect in Almere, Netherlands. 15+ years across Digital Banking, Aviation, and AI-Driven Enterprise Engineering."
     />
-    <meta property="og:title" content="MKG // ARCHITECT — Mohit Kumar Gupta" />
+    <meta property="og:title" content="Mohit Kumar Gupta — Frontend Architect & Engineering Lead" />
     <meta
       property="og:description"
-      content="Building Scalable Digital Experiences with Modern Engineering & AI — Think Beyond Code • Build Better Together • Embrace Innovation."
+      content="Building Scalable Digital Experiences with Modern Engineering & AI — Interactive Mind Map, Architecture Case Studies, and AI Workflows."
     />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('mkg-theme');
+          var theme = saved === 'light' || saved === 'dark' || saved === 'cyber' ? saved : 'dark';
+          var root = document.documentElement;
+          root.setAttribute('data-theme', theme);
+          root.classList.remove('dark', 'cyber');
+          if (theme === 'dark') {
+            root.classList.add('dark');
+          } else if (theme === 'cyber') {
+            root.classList.add('dark', 'cyber');
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#05050A] text-slate-100 antialiased selection:bg-[#00F0FF] selection:text-[#05050A]">
+  <body class="antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

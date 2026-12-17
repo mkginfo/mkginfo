@@ -18,7 +18,7 @@ const ORBIT_NODES: OrbitNode[] = [
     short: 'NG 2–21',
     metric: '10+ Years Mastery',
     detail: 'Signals, standalone components & reactive enterprise SPAs',
-    colorClass: 'border-cyan-400/70 text-cyan-300 shadow-[0_0_20px_rgba(0,240,255,0.35)]',
+    colorClass: 'border-[var(--accent)] text-[var(--accent)] shadow-[0_0_20px_var(--glow-primary)]',
     positionClass: '-top-5 left-1/2 -translate-x-1/2',
   },
   {
@@ -27,16 +27,18 @@ const ORBIT_NODES: OrbitNode[] = [
     short: 'TS 5',
     metric: 'Strict Architecture',
     detail: 'End-to-end type safety across banking & aviation monorepos',
-    colorClass: 'border-purple-400/70 text-purple-300 shadow-[0_0_20px_rgba(176,38,255,0.35)]',
+    colorClass:
+      'border-[var(--accent-secondary)] text-[var(--accent-secondary)] shadow-[0_0_20px_var(--glow-secondary)]',
     positionClass: 'top-1/2 -right-6 -translate-y-1/2',
   },
   {
     id: 'nx',
     label: 'Nx',
     short: 'NX MONO',
-    metric: '+60% Performance',
-    detail: 'Micro-frontends, shared Node UI packages & cached CI builds',
-    colorClass: 'border-emerald-400/70 text-emerald-300 shadow-[0_0_20px_rgba(0,255,157,0.35)]',
+    metric: 'Micro-Frontends',
+    detail: 'Shared UI component libraries & scalable workspace builds',
+    colorClass:
+      'border-[var(--metric-accent)] text-[var(--metric-accent)] shadow-[0_0_20px_var(--glow-primary)]',
     positionClass: '-bottom-5 left-1/2 -translate-x-1/2',
   },
   {
@@ -45,7 +47,7 @@ const ORBIT_NODES: OrbitNode[] = [
     short: 'AI // DX',
     metric: 'Copilot & Agents',
     detail: 'Prompt-driven refactoring, code reuse & automated test authoring',
-    colorClass: 'border-cyan-300/80 text-cyan-200 shadow-[0_0_20px_rgba(0,240,255,0.4)]',
+    colorClass: 'border-[var(--accent)] text-[var(--accent)] shadow-[0_0_20px_var(--glow-primary)]',
     positionClass: 'top-1/2 -left-6 -translate-y-1/2',
   },
 ];
@@ -58,11 +60,15 @@ export const HolographicNeuralCore: React.FC = () => {
       {/* Ambient Core Glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute h-52 w-52 rounded-full bg-[radial-gradient(circle,rgba(0,240,255,0.24)_0%,rgba(176,38,255,0.14)_50%,transparent_75%)] blur-xl"
+        className="pointer-events-none absolute h-52 w-52 rounded-full blur-xl"
+        style={{
+          background:
+            'radial-gradient(circle, var(--glow-primary) 0%, var(--glow-secondary) 50%, transparent 75%)',
+        }}
       />
 
       {/* Outer Rotating Orbital Ring with 4 Interactive Tech Nodes */}
-      <div className="orbit-ring-slow absolute h-[232px] w-[232px] rounded-full border border-cyan-500/35 sm:h-[256px] sm:w-[256px]">
+      <div className="orbit-ring-slow absolute h-[232px] w-[232px] rounded-full border border-[var(--border-strong)] sm:h-[256px] sm:w-[256px]">
         {ORBIT_NODES.map((node) => {
           const isSelected = activeNode.id === node.id;
           return (
@@ -71,8 +77,8 @@ export const HolographicNeuralCore: React.FC = () => {
               type="button"
               onClick={() => setActiveNode(node)}
               onMouseEnter={() => setActiveNode(node)}
-              className={`counter-orbit-slow absolute ${node.positionClass} flex h-11 w-11 items-center justify-center rounded-xl border bg-[#0f1423]/90 font-mono text-[10px] font-bold transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-cyan-400 sm:h-12 sm:w-12 ${
-                isSelected ? 'scale-110 ring-2 ring-cyan-400/60' : ''
+              className={`counter-orbit-slow absolute ${node.positionClass} flex h-11 w-11 items-center justify-center rounded-xl border bg-[var(--bg-surface-solid)]/95 font-mono text-[10px] font-bold transition-transform hover:scale-110 sm:h-12 sm:w-12 ${
+                isSelected ? 'scale-110 ring-2 ring-[var(--accent)]/60' : ''
               } ${node.colorClass}`}
               aria-label={`Inspect ${node.label} neural node`}
             >
@@ -85,7 +91,7 @@ export const HolographicNeuralCore: React.FC = () => {
       {/* Inner Reverse Rotating Ring */}
       <div
         aria-hidden="true"
-        className="orbit-ring-reverse pointer-events-none absolute h-[170px] w-[170px] rounded-full border border-dashed border-purple-500/45 sm:h-[188px] sm:w-[188px]"
+        className="orbit-ring-reverse pointer-events-none absolute h-[170px] w-[170px] rounded-full border border-dashed border-[var(--accent-secondary)]/50 sm:h-[188px] sm:w-[188px]"
       />
 
       {/* Animated SVG Neural Synapse Lattice */}
@@ -96,21 +102,23 @@ export const HolographicNeuralCore: React.FC = () => {
       >
         <defs>
           <linearGradient id="neuralGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#00F0FF" stopOpacity="0.9" />
-            <stop offset="50%" stopColor="#B026FF" stopOpacity="0.85" />
-            <stop offset="100%" stopColor="#00FF9D" stopOpacity="0.9" />
+            <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.9" />
+            <stop offset="50%" stopColor="var(--accent-secondary)" stopOpacity="0.85" />
+            <stop offset="100%" stopColor="var(--metric-accent)" stopOpacity="0.9" />
           </linearGradient>
         </defs>
         <polygon
           points="110,16 192,63 192,157 110,204 28,157 28,63"
-          fill="rgba(15,20,35,0.72)"
+          fill="var(--bg-surface-muted)"
+          fillOpacity="0.72"
           stroke="url(#neuralGrad)"
           strokeWidth="1.5"
         />
         <polygon
           points="110,36 174,73 174,147 110,184 46,147 46,73"
           fill="none"
-          stroke="rgba(0,240,255,0.3)"
+          stroke="var(--accent)"
+          strokeOpacity="0.32"
           strokeWidth="1"
           strokeDasharray="4 4"
         />
@@ -136,19 +144,23 @@ export const HolographicNeuralCore: React.FC = () => {
             cx={cx}
             cy={cy}
             r="3.5"
-            fill={idx % 2 === 0 ? '#00F0FF' : '#B026FF'}
+            fill={idx % 2 === 0 ? 'var(--accent)' : 'var(--accent-secondary)'}
           />
         ))}
       </svg>
 
       {/* Center Interactive Telemetry Core Readout */}
-      <div className="relative z-10 flex w-36 flex-col items-center rounded-2xl border border-cyan-500/40 bg-[#05050A]/90 px-3 py-2.5 text-center shadow-[0_0_30px_rgba(0,240,255,0.2)] backdrop-blur-md sm:w-40">
-        <Cpu className="h-4 w-4 text-[#00F0FF]" />
-        <p className="mt-1 font-mono text-[10px] font-semibold tracking-wider text-[#00FF9D]">
+      <div className="theme-card hud-reticle relative z-10 flex w-36 flex-col items-center rounded-2xl px-3 py-2.5 text-center sm:w-40">
+        <Cpu className="h-4 w-4 text-[var(--accent)]" />
+        <p className="mt-1 font-mono text-[10px] font-semibold tracking-wider text-[var(--metric-accent)]">
           {activeNode.short}
         </p>
-        <p className="mt-0.5 font-display text-xs font-bold text-white">{activeNode.metric}</p>
-        <p className="mt-0.5 text-[10px] leading-snug text-slate-400">{activeNode.detail}</p>
+        <p className="mt-0.5 font-display text-xs font-bold text-[var(--text-primary)]">
+          {activeNode.metric}
+        </p>
+        <p className="mt-0.5 text-[10px] leading-snug text-[var(--text-secondary)]">
+          {activeNode.detail}
+        </p>
       </div>
     </div>
   );

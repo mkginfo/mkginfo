@@ -1,44 +1,65 @@
 import React, { useEffect, useState } from 'react';
 import {
-  ArrowDown,
-  ArrowUp,
+  ArrowRight,
   Bot,
   Box,
-  Calendar,
+  BrainCircuit,
   Check,
   CheckCircle2,
+  Compass,
   Copy,
+  Cpu,
   Download,
   ExternalLink,
   Github,
   GraduationCap,
   Landmark,
+  Layers,
   Leaf,
   Linkedin,
   Mail,
   MapPin,
+  Maximize2,
   Menu,
+  Moon,
   Network,
+  Orbit,
   Phone,
   Plane,
+  Radar,
   Send,
   ShieldCheck,
   Sparkles,
+  Sun,
   Users,
   X,
 } from 'lucide-react';
 import { AiTwinChat } from './components/AiTwinChat';
 import { AiWorkflowStudio } from './components/AiWorkflowStudio';
 import { Aircraft3DModal } from './components/Aircraft3DModal';
+import architecturalWorkspaceHero from './assets/images/architectural_workspace_hero_1797346361375.jpg';
+import extractedCyberBg from './assets/images/extracted_cyber_background_1797511099101.jpg';
+import { EnergyWave } from './components/background/EnergyWave';
+import { FuturisticBackground } from './components/background/FuturisticBackground';
+import { GlassPanel } from './components/background/GlassPanel';
+import { SectionDivider } from './components/background/SectionDivider';
 import { CareerJourneyBadges } from './components/CareerJourneyBadges';
 import { CaseStudyBlueprintModal } from './components/CaseStudyBlueprintModal';
+import { CurrentlyExploringSection } from './components/CurrentlyExploringSection';
 import { CvModal } from './components/CvModal';
+import { ExperienceCounterValue } from './components/ExperienceCounterValue';
 import { ImpactSimulator } from './components/ImpactSimulator';
+import { InteractiveMindMap } from './components/InteractiveMindMap';
+import { LeadershipValuesSection } from './components/LeadershipValuesSection';
 import { NeuroCore3D } from './components/NeuroCore3D';
-import { NeuroGalaxyCanvas } from './components/NeuroGalaxyCanvas';
 import { ScalableAboutBanner } from './components/ScalableAboutBanner';
 import { TechNeuralMatrix } from './components/TechNeuralMatrix';
 import { TimelineMissionConsole } from './components/TimelineMissionConsole';
+import {
+  APP_PAGES,
+  useThemeRoute,
+  type ThemeMode,
+} from './context/ThemeContext';
 import {
   BANNER_STATS,
   CAREER_TIMELINE,
@@ -51,15 +72,6 @@ import {
   type VisitorLensId,
 } from './data/portfolioData';
 
-const NAV_LINKS = [
-  { href: '#about', label: 'About' },
-  { href: '#timeline', label: 'Timeline' },
-  { href: '#tech-stack', label: 'Tech Stack' },
-  { href: '#portfolio', label: 'Portfolio' },
-  { href: '#ai-sustainability', label: 'AI & Sustainability' },
-  { href: '#contact', label: 'Contact' },
-];
-
 const CONTACT_TOPICS = [
   'Frontend Architecture',
   'Lead Engineer Role',
@@ -67,12 +79,17 @@ const CONTACT_TOPICS = [
   'General Inquiry',
 ] as const;
 
-export function App() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState<string>('');
-  const [scrollProgress, setScrollProgress] = useState<number>(0);
-  const [showScrollTop, setShowScrollTop] = useState<boolean>(false);
+const THEME_OPTIONS: { id: ThemeMode; label: string; icon: React.ComponentType<{ className?: string }> }[] =
+  [
+    { id: 'light', label: 'Holo Light', icon: Sun },
+    { id: 'dark', label: 'Cyber Dark', icon: Moon },
+    { id: 'cyber', label: 'Neon Cyber', icon: Cpu },
+  ];
 
+export function App() {
+  const { theme, setTheme, page, navigate } = useThemeRoute();
+
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeLensId, setActiveLensId] = useState<VisitorLensId>('executive');
   const [selectedTimelineRoleId, setSelectedTimelineRoleId] = useState<string>(
     CAREER_TIMELINE[0].id
@@ -80,7 +97,17 @@ export function App() {
   const [techFilter, setTechFilter] = useState<TechCategory>('All');
   const [isCvModalOpen, setIsCvModalOpen] = useState(false);
   const [cvEdition, setCvEdition] = useState<'standard' | 'manager'>('standard');
-  const [visionShowcaseTab, setVisionShowcaseTab] = useState<'ai' | 'leadership'>('ai');
+  const [visionShowcaseTab, setVisionShowcaseTab] = useState<'beyondCode' | 'leadershipCyber'>(
+    'beyondCode'
+  );
+  const [projectsBannerTab, setProjectsBannerTab] = useState<
+    'buildingNext' | 'leadershipCyber' | 'beyondCode' | 'legacy' | 'leadershipDeck'
+  >('buildingNext');
+  const [lightboxImage, setLightboxImage] = useState<{
+    src: string;
+    alt: string;
+    title: string;
+  } | null>(null);
   const [isAiTwinOpen, setIsAiTwinOpen] = useState(false);
   const [queuedAiPrompt, setQueuedAiPrompt] = useState<string | null>(null);
   const [is3DAircraftOpen, setIs3DAircraftOpen] = useState(false);
@@ -88,40 +115,25 @@ export function App() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
 
+  useEffect(() => {
+    if (!lightboxImage) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLightboxImage(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxImage]);
+
   const [contactTopic, setContactTopic] = useState<string>(CONTACT_TOPICS[0]);
   const [contactName, setContactName] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [contactMessage, setContactMessage] = useState('');
   const [contactSent, setContactSent] = useState(false);
-  const [lastMailtoHref, setLastMailtoHref] = useState<string>(`mailto:${PORTFOLIO_PROFILE.email}`);
-
-  useEffect(() => {
-    const sectionIds = NAV_LINKS.map((link) => link.href.slice(1));
-
-    const handleScroll = () => {
-      const scrollTop = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
-
-      setScrollProgress(progress);
-      setShowScrollTop(scrollTop > 460);
-
-      let current = '';
-      for (const id of sectionIds) {
-        const el = document.getElementById(id);
-        if (!el) continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= 140) {
-          current = `#${id}`;
-        }
-      }
-      setActiveSection(current);
-    };
-
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  const [lastMailtoHref, setLastMailtoHref] = useState<string>(
+    `mailto:${PORTFOLIO_PROFILE.email}`
+  );
 
   const activeLens =
     VISITOR_LENSES.find((lens) => lens.id === activeLensId) ?? VISITOR_LENSES[0];
@@ -155,7 +167,9 @@ export function App() {
   const handleContactSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!contactName.trim() || !contactEmail.trim() || !contactMessage.trim()) return;
-    const subject = encodeURIComponent(`[Portfolio · ${contactTopic}] Message from ${contactName.trim()}`);
+    const subject = encodeURIComponent(
+      `[Portfolio · ${contactTopic}] Message from ${contactName.trim()}`
+    );
     const body = encodeURIComponent(
       `Name: ${contactName.trim()}\nEmail: ${contactEmail.trim()}\nTopic: ${contactTopic}\n\n${contactMessage.trim()}`
     );
@@ -165,6 +179,11 @@ export function App() {
     setContactEmail('');
     setContactMessage('');
     setTimeout(() => setContactSent(false), 8000);
+  };
+
+  const handleSelectTechCategory = (category: TechCategory) => {
+    setTechFilter(category);
+    navigate('mind-map', 'tech-matrix');
   };
 
   const getVisionIcon = (id: string) => {
@@ -178,414 +197,480 @@ export function App() {
     }
   };
 
-  const getAccentClasses = (accent: 'cyan' | 'purple' | 'emerald') => {
-    if (accent === 'purple') {
-      return {
-        border: 'border-purple-500/45 hover:border-[#B026FF] shadow-[0_0_22px_rgba(176,38,255,0.16)]',
-        iconBg: 'bg-purple-500/15 text-[#B026FF] border-purple-500/35',
-        badge: 'border-purple-500/40 bg-purple-500/15 text-purple-200',
-      };
-    }
-    if (accent === 'emerald') {
-      return {
-        border: 'border-emerald-500/45 hover:border-[#00FF9D] shadow-[0_0_22px_rgba(0,255,157,0.15)]',
-        iconBg: 'bg-emerald-500/15 text-[#00FF9D] border-emerald-500/35',
-        badge: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200',
-      };
-    }
-    return {
-      border: 'border-cyan-500/45 hover:border-[#00F0FF] shadow-[0_0_22px_rgba(0,240,255,0.16)]',
-      iconBg: 'bg-cyan-500/15 text-[#00F0FF] border-cyan-500/35',
-      badge: 'border-cyan-500/40 bg-cyan-500/15 text-cyan-200',
-    };
-  };
-
-  const getBannerStatIcon = (id: string) => {
+  const getStatIcon = (id: string) => {
     switch (id) {
       case 'enterprise':
-        return Calendar;
+        return Layers;
       case 'banking':
         return Landmark;
       case 'aviation':
         return Plane;
       case 'education':
         return GraduationCap;
-      default:
+      case 'coe':
         return Users;
+      default:
+        return BrainCircuit;
     }
   };
 
-  const handleBannerTechClick = (category: TechCategory) => {
-    setTechFilter(category);
-    const section = document.getElementById('tech-stack');
-    section?.scrollIntoView({ behavior: 'smooth' });
+  const getStudyDomainIcon = (domain: string) => {
+    const lower = domain.toLowerCase();
+    if (lower.includes('aviation') || lower.includes('3d')) return Plane;
+    if (lower.includes('bank') || lower.includes('fin')) return Landmark;
+    return BrainCircuit;
   };
 
+  const activeProjectsBanner =
+    projectsBannerTab === 'leadershipCyber'
+      ? {
+          src: PORTFOLIO_PROFILE.bannerLeadershipCyber,
+          alt: 'Mohit Kumar Gupta — Cyber Engineering Leadership Infographic',
+          title: 'Engineering Leadership · Architecture & Collaboration',
+        }
+      : projectsBannerTab === 'beyondCode'
+        ? {
+            src: PORTFOLIO_PROFILE.bannerBeyondCode,
+            alt: 'Mohit Kumar Gupta — Engineering Beyond Code Infographic',
+            title: 'Engineering Beyond Code · Domain & People Strategy',
+          }
+        : projectsBannerTab === 'legacy'
+          ? {
+              src: PORTFOLIO_PROFILE.bannerLegacy,
+              alt: 'Mohit Kumar Gupta — 15+ Year Engineering Legacy Infographic',
+              title: 'Engineering Legacy · 15+ Years Enterprise Delivery',
+            }
+          : projectsBannerTab === 'leadershipDeck'
+            ? {
+                src: PORTFOLIO_PROFILE.bannerLeadershipDeck,
+                alt: 'Mohit Kumar Gupta — Tech Leadership & Innovation Deck',
+                title: 'Tech Leadership Deck · Core Stack & Impact',
+              }
+            : {
+                src: PORTFOLIO_PROFILE.bannerBuildingNext,
+                alt: 'Mohit Kumar Gupta — Building What Is Next Infographic',
+                title: "Building What's Next · Scalable Engineering & AI",
+              };
+
+  const currentPageMeta = APP_PAGES.find((p) => p.id === page) ?? APP_PAGES[0];
+
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-[#05050A] text-slate-100">
-      {/* Live 3D-Perspective Neural Synapse Galaxy Canvas */}
-      <NeuroGalaxyCanvas />
+    <div className="relative min-h-screen overflow-x-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      {/* Reusable Page- & Theme-Aware Background System */}
+      <FuturisticBackground theme={theme} page={page} />
 
-      {/* Subtle Cosmic Cyber-Grid & Ambient Radial Neon Glows */}
-      <div
-        aria-hidden="true"
-        className="cyber-grid-bg pointer-events-none fixed inset-0 z-0 opacity-40"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed -top-40 left-1/4 z-0 h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(0,240,255,0.14)_0%,transparent_70%)] blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed top-1/3 -right-24 z-0 h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(176,38,255,0.14)_0%,transparent_70%)] blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed bottom-0 left-10 z-0 h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(0,255,157,0.10)_0%,transparent_70%)] blur-3xl"
-      />
-
-      {/* 2. Fixed HUD Navigation Bar with Active Scroll-Spy & Progress Bar */}
-      <header className="fixed top-0 left-0 right-0 z-40 border-b border-cyan-500/25 bg-[#05050A]/88 shadow-[0_6px_28px_rgba(0,0,0,0.65)] backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-4 sm:px-8 sm:py-3">
-          <a
-            href="#hero"
-            className="flex items-center gap-2 font-mono text-xs sm:text-sm font-bold tracking-wider text-white whitespace-nowrap shrink-0"
+      {/* 1. Strict 3-Zone Sticky Top Navigation Bar */}
+      <header
+        style={{ backgroundColor: 'var(--bg-header)' }}
+        className="sticky top-0 z-40 border-b border-[var(--border-subtle)] backdrop-blur-xl"
+      >
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:gap-8 sm:px-8">
+          {/* Zone 1: Single-line Brand Wordmark */}
+          <button
+            type="button"
+            onClick={() => navigate('overview')}
+            className="hud-gradient-text font-display text-base font-extrabold tracking-tight hover:opacity-90 whitespace-nowrap shrink-0 sm:text-lg"
           >
-            <span className="h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full bg-[#00FF9D] shadow-[0_0_10px_#00FF9D] animate-pulse" />
-            <span className="hidden sm:inline">{PORTFOLIO_PROFILE.brandCode}</span>
-            <span className="sm:hidden">MKG // ARCH</span>
-          </a>
+            {PORTFOLIO_PROFILE.brandCode}
+          </button>
 
+          {/* Zone 2: 5 Concise Single-Line Page Links */}
           <nav
-            aria-label="Primary HUD Navigation"
-            className="hidden lg:flex items-center gap-5 text-sm font-medium text-slate-300"
+            aria-label="Primary Page Navigation"
+            className="hidden lg:flex items-center gap-6 text-sm font-medium"
           >
-            {NAV_LINKS.map((link) => {
-              const isActive = activeSection === link.href;
+            {APP_PAGES.map((item) => {
+              const active = page === item.id;
               return (
-                <a
-                  key={link.href}
-                  href={link.href}
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => navigate(item.id)}
                   className={`relative py-1 transition-colors whitespace-nowrap shrink-0 ${
-                    isActive
-                      ? 'font-semibold text-[#00F0FF]'
-                      : 'text-slate-300 hover:text-[#00F0FF]'
+                    active
+                      ? 'font-semibold text-[var(--accent)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  {link.label}
-                  {isActive && (
+                  {item.label}
+                  {active && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-gradient-to-r from-[#00F0FF] to-[#B026FF] shadow-[0_0_8px_#00F0FF]"
+                      className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-gradient-to-r from-[var(--accent)] to-[var(--accent-secondary)] shadow-[0_0_8px_var(--glow-primary)]"
                     />
                   )}
-                </a>
+                </button>
               );
             })}
           </nav>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Zone 3: 1 Primary Action CTA + Mobile Drawer Trigger */}
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => setIsAiTwinOpen(true)}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-purple-400/60 bg-purple-500/15 px-3 py-2 font-mono text-xs font-semibold text-purple-200 shadow-[0_0_16px_rgba(176,38,255,0.28)] transition-all hover:border-[#B026FF] hover:bg-purple-500/25 hover:text-white whitespace-nowrap"
-            >
-              <Bot className="h-3.5 w-3.5 text-[#B026FF]" />
-              <span>Neural AI</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsCvModalOpen(true)}
-              className="inline-flex items-center gap-1.5 sm:gap-2 rounded-lg border border-cyan-400/50 bg-[#00F0FF] px-2.5 py-1.5 sm:px-4 sm:py-2 font-mono text-[11px] sm:text-xs font-bold text-[#05050A] shadow-[0_0_20px_rgba(0,240,255,0.4)] transition-all hover:bg-cyan-300 hover:shadow-[0_0_26px_rgba(0,240,255,0.65)] whitespace-nowrap"
+              onClick={() => openCvModal('standard')}
+              className="hud-btn-primary inline-flex items-center gap-2 rounded-lg px-3.5 py-2 font-sans text-xs font-semibold whitespace-nowrap shrink-0 sm:px-4"
             >
               <Download className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Download CV</span>
-              <span className="sm:hidden">CV</span>
+              <span>Download CV</span>
             </button>
 
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              aria-label="Toggle navigation menu"
-              className="inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-lg border border-cyan-500/30 bg-[#0f1423]/70 text-slate-200 lg:hidden"
+              aria-label="Toggle page navigation menu"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] lg:hidden"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
           </div>
         </div>
+        <div
+          aria-hidden="true"
+          className="h-px w-full bg-gradient-to-r from-transparent via-[var(--accent)] to-[var(--accent-secondary)] opacity-60"
+        />
 
-        {/* Sleek Neon Reading Progress Bar */}
-        <div aria-hidden="true" className="h-[2px] w-full bg-slate-900/80">
-          <div
-            className="h-full bg-gradient-to-r from-[#00F0FF] via-[#B026FF] to-[#00FF9D] shadow-[0_0_10px_rgba(0,240,255,0.65)] transition-[width] duration-150"
-            style={{ width: `${scrollProgress}%` }}
-          />
-        </div>
-
+        {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
           <nav
-            aria-label="Mobile navigation"
-            className="border-t border-cyan-500/20 bg-[#05050A]/95 px-6 py-4 lg:hidden"
+            aria-label="Mobile page navigation"
+            className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 lg:hidden"
           >
-            <div className="flex flex-col gap-3 text-sm font-medium text-slate-300">
-              {NAV_LINKS.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`py-1 transition-colors ${
-                    activeSection === link.href
-                      ? 'font-semibold text-[#00F0FF]'
-                      : 'hover:text-[#00F0FF]'
-                  }`}
-                >
-                  {link.label}
-                </a>
-              ))}
+            <div className="flex flex-col gap-1.5">
+              {APP_PAGES.map((item) => {
+                const active = page === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      navigate(item.id);
+                      setMobileMenuOpen(false);
+                    }}
+                    className={`flex items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors ${
+                      active
+                        ? 'bg-[var(--accent-soft)] font-semibold text-[var(--accent)]'
+                        : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                      {item.shortDesc}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </nav>
         )}
       </header>
 
-      <main className="relative z-10 pt-[63px]">
-        {/* 3. Main Hero Showcase: Exact Scalable Digital Innovation Layout */}
-        <section
-          id="hero"
-          className="relative scroll-mt-20 overflow-hidden border-b border-cyan-500/25 pb-12"
-        >
-          {/* Top Panoramic Cyber Skyline + Sitting Thinker + Glowing AI Brain Backdrop */}
-          <div className="relative mx-auto max-w-[1440px]">
+      {/* 2. Workspace Toolbar: Page Indicator + 3-Way Theme Switcher + AI Twin Trigger */}
+      <div className="relative z-10 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-8">
+          <div className="flex items-center gap-2 font-mono text-xs text-[var(--text-muted)]">
+            <span className="font-semibold text-[var(--accent)]">{currentPageMeta.label}</span>
+            <span aria-hidden="true">·</span>
+            <span>{currentPageMeta.shortDesc}</span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            {/* Multi-Theme Switcher: Light Editorial | Dark Slate | Cyber */}
             <div
-              aria-hidden="true"
-              className="hero-panoramic-scene pointer-events-none absolute inset-x-0 top-0 h-full min-h-[460px] sm:min-h-[420px]"
+              role="group"
+              aria-label="Color theme switcher"
+              className="inline-flex items-center gap-0.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-0.5"
             >
-              {/* Soft Left & Right Neon Atmosphere Pulses */}
-              <div className="pointer-events-none absolute top-12 right-[6%] h-48 w-48 rounded-full bg-[radial-gradient(circle,rgba(0,240,255,0.24),transparent_70%)] blur-2xl animate-pulse" />
-              <div className="pointer-events-none absolute top-16 left-[8%] h-44 w-44 rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.2),transparent_70%)] blur-2xl animate-pulse" />
-
-              {/* Animated SVG Neuro-Synaptic Filaments over Skyline & AI Brain Wings */}
-              <svg
-                viewBox="0 0 1440 420"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 h-full w-full opacity-75"
-              >
-                <defs>
-                  <linearGradient id="hero-synapse-left" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#00F0FF" stopOpacity="0.85" />
-                    <stop offset="100%" stopColor="#B026FF" stopOpacity="0.2" />
-                  </linearGradient>
-                  <linearGradient id="hero-synapse-right" x1="100%" y1="0%" x2="0%" y2="0%">
-                    <stop offset="0%" stopColor="#00F0FF" stopOpacity="0.9" />
-                    <stop offset="50%" stopColor="#B026FF" stopOpacity="0.7" />
-                    <stop offset="100%" stopColor="#00FF9D" stopOpacity="0.2" />
-                  </linearGradient>
-                </defs>
-                {/* Left Skyline / Thinker Synapses */}
-                <path
-                  d="M40 90 L180 55 L320 115 L440 85"
-                  fill="none"
-                  stroke="url(#hero-synapse-left)"
-                  strokeWidth="1.4"
-                  className="synapse-flow-line"
-                />
-                <path
-                  d="M75 180 L210 145 L335 200"
-                  fill="none"
-                  stroke="url(#hero-synapse-left)"
-                  strokeWidth="1.1"
-                  className="synapse-flow-line"
-                />
-                {/* Right AI Neural Brain Synapses */}
-                <path
-                  d="M1400 80 L1260 110 L1145 70 L1020 120"
-                  fill="none"
-                  stroke="url(#hero-synapse-right)"
-                  strokeWidth="1.5"
-                  className="synapse-flow-line"
-                />
-                <path
-                  d="M1380 210 L1235 170 L1110 220 L995 185"
-                  fill="none"
-                  stroke="url(#hero-synapse-right)"
-                  strokeWidth="1.2"
-                  className="synapse-flow-line"
-                />
-                <circle cx="180" cy="55" r="3" fill="#00F0FF" className="animate-pulse" />
-                <circle cx="320" cy="115" r="2.5" fill="#B026FF" className="animate-pulse" />
-                <circle cx="1260" cy="110" r="3.2" fill="#00F0FF" className="animate-pulse" />
-                <circle cx="1145" cy="70" r="2.8" fill="#00FF9D" className="animate-pulse" />
-                <circle cx="1235" cy="170" r="3" fill="#B026FF" className="animate-pulse" />
-              </svg>
-
-              {/* Center Radial Cosmic Mask so interactive HTML typography pops crisply with zero text collision */}
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_56%_92%_at_50%_46%,#040817_48%,rgba(4,8,23,0.92)_74%,rgba(4,8,23,0.35)_100%)] sm:bg-[radial-gradient(ellipse_48%_90%_at_50%_45%,#040817_42%,rgba(4,8,23,0.88)_68%,transparent_100%)]" />
-              {/* Seamless bottom fade into Scalable Digital Innovation HUD */}
-              <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#05050A] via-[#05050A]/85 to-transparent" />
-            </div>
-
-            {/* Centered Hero Lockup Between Left Thinker/Bridge & Right AI Neural Brain */}
-            <div className="relative z-10 mx-auto max-w-3xl px-4 pt-6 pb-6 text-center sm:px-8 sm:pt-10 sm:pb-8 lg:pt-12 lg:pb-10">
-              <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/50 bg-[#070f24]/90 px-3.5 py-1 font-mono text-[11px] font-medium text-[#00F0FF] shadow-[0_0_20px_rgba(0,240,255,0.22)] backdrop-blur-md">
-                <span className="h-2 w-2 rounded-full bg-[#00FF9D] shadow-[0_0_8px_#00FF9D] animate-pulse" />
-                <span>{PORTFOLIO_PROFILE.statusPill}</span>
-              </div>
-
-              <h1 className="mt-3 text-3xl font-bold tracking-tight text-white drop-shadow-[0_2px_18px_rgba(0,240,255,0.25)] sm:text-5xl lg:text-6xl">
-                Mohit Kumar{' '}
-                <span className="bg-gradient-to-r from-[#00F0FF] via-sky-300 to-[#B026FF] bg-clip-text text-transparent">
-                  Gupta
-                </span>
-              </h1>
-
-              <p className="mt-2 font-display text-xs font-semibold text-slate-100 sm:text-base lg:text-lg">
-                Senior / Lead Front-End Engineer{' '}
-                <span className="mx-1 text-[#00F0FF]">|</span>{' '}
-                <span className="text-cyan-200">
-                  Angular • Nx Monorepos • Scalable UI Architecture • Digital Banking
-                </span>
-              </p>
-
-              {/* Direct Contact Strip matching Image */}
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 font-mono text-[11px] text-slate-200 sm:text-xs">
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="h-3.5 w-3.5 text-[#00F0FF]" />
-                  <span>{PORTFOLIO_PROFILE.location}</span>
-                </span>
-                <span aria-hidden="true" className="hidden text-slate-600 sm:inline">
-                  |
-                </span>
-                <a
-                  href={`tel:${PORTFOLIO_PROFILE.phone.replace(/\s+/g, '')}`}
-                  className="inline-flex items-center gap-1.5 transition-colors hover:text-[#00FF9D]"
-                >
-                  <Phone className="h-3.5 w-3.5 text-[#00F0FF]" />
-                  <span>{PORTFOLIO_PROFILE.phone}</span>
-                </a>
-                <span aria-hidden="true" className="hidden text-slate-600 sm:inline">
-                  |
-                </span>
-                <a
-                  href={`mailto:${PORTFOLIO_PROFILE.email}`}
-                  className="inline-flex items-center gap-1.5 transition-colors hover:text-[#00F0FF]"
-                >
-                  <Mail className="h-3.5 w-3.5 text-[#00F0FF]" />
-                  <span>{PORTFOLIO_PROFILE.email}</span>
-                </a>
-                <span aria-hidden="true" className="hidden text-slate-600 sm:inline">
-                  |
-                </span>
-                <a
-                  href={PORTFOLIO_PROFILE.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 transition-colors hover:text-[#00F0FF]"
-                >
-                  <Linkedin className="h-3.5 w-3.5 text-[#00F0FF]" />
-                  <span>linkedin.com/in/mkglooks</span>
-                </a>
-              </div>
-
-              {/* Angled Glowing HUD Quote Frame */}
-              <div className="neon-border-flow mx-auto mt-4 max-w-lg rounded-xl bg-gradient-to-r from-[#00F0FF]/80 via-[#B026FF]/75 to-[#00F0FF]/80 p-[1.5px] shadow-[0_0_28px_rgba(0,240,255,0.24)]">
-                <div className="hud-trapezoid bg-[#060c1f]/95 px-4 py-2.5 text-center backdrop-blur-md sm:px-6 sm:py-3">
-                  <p className="font-display text-xs font-semibold italic text-white sm:text-base">
-                    Building <span className="text-[#00F0FF]">Scalable Digital Experiences</span>{' '}
-                    with <span className="text-purple-300">Modern Engineering &amp; AI</span>
-                  </p>
-                </div>
-              </div>
-
-              {/* Primary Hero Actions */}
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
-                <a
-                  href="#portfolio"
-                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#00F0FF] to-cyan-400 px-4 py-2 font-display text-xs font-bold text-[#05050A] shadow-[0_0_24px_rgba(0,240,255,0.45)] transition-transform hover:scale-[1.03] sm:px-5 sm:text-sm"
-                >
-                  <span>Explore Projects</span>
-                  <ArrowDown className="h-4 w-4" />
-                </a>
-
-                <button
-                  type="button"
-                  onClick={() => setIsAiTwinOpen(true)}
-                  className="inline-flex items-center gap-2 rounded-xl border border-purple-400/65 bg-[#080f24]/90 px-4 py-2 font-display text-xs font-semibold text-white shadow-[0_0_20px_rgba(176,38,255,0.25)] backdrop-blur-md transition-all hover:border-[#B026FF] hover:shadow-[0_0_28px_rgba(176,38,255,0.48)] sm:px-5 sm:text-sm"
-                >
-                  <Bot className="h-4 w-4 text-[#B026FF]" />
-                  <span>Ask My AI Twin</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Lower Main Showcase: Exact Tech Stack Ribbon + 4 Animated Pillar Cards + Summary Strip + Motto */}
-          <div className="relative z-10 mx-auto -mt-2 max-w-7xl px-3 sm:px-8">
-            <ScalableAboutBanner onSelectTechCategory={handleBannerTechClick} />
-          </div>
-        </section>
-
-        {/* 4. About Section: 5-Stat Domain Telemetry + Adaptive AI Perspective + Holographic Neural Core */}
-        <section id="about" className="mx-auto max-w-7xl scroll-mt-20 px-4 pt-12 pb-14 sm:px-8 sm:pt-16 sm:pb-20">
-          <div className="flex flex-col gap-2">
-            <p className="font-mono text-xs font-semibold tracking-wider text-[#00F0FF]">
-              SYS.NEURO // 01 · Executive Profile &amp; Neural Core
-            </p>
-            <h2 className="text-2xl font-bold tracking-tight text-white sm:text-4xl">
-              Domain Experience &amp; Adaptive Perspective
-            </h2>
-          </div>
-
-          {/* 5-Stat Glowing Domain Telemetry Bar */}
-          <div className="mt-7 neon-border-flow rounded-2xl bg-gradient-to-r from-[#00F0FF]/80 via-[#B026FF]/75 to-[#00FF9D]/80 p-[1.5px] shadow-[0_0_34px_rgba(0,240,255,0.2)]">
-            <div className="hud-chamfer-bar grid grid-cols-2 divide-y divide-cyan-500/20 bg-[#070d20]/95 backdrop-blur-md sm:grid-cols-3 lg:grid-cols-5 lg:divide-x lg:divide-y-0">
-              {BANNER_STATS.map((stat, idx) => {
-                const Icon = getBannerStatIcon(stat.id);
-                const valueColor =
-                  stat.tone === 'purple'
-                    ? 'text-purple-300'
-                    : stat.tone === 'emerald'
-                      ? 'text-[#00FF9D]'
-                      : 'text-[#00F0FF]';
+              {THEME_OPTIONS.map((opt) => {
+                const Icon = opt.icon;
+                const active = theme === opt.id;
                 return (
-                  <div
-                    key={stat.id}
-                    className={`flex items-center gap-3 px-3 py-3 sm:px-4 sm:py-3.5 transition-colors hover:bg-cyan-500/8 sm:justify-center ${
-                      idx === BANNER_STATS.length - 1 ? 'col-span-2 sm:col-span-1 justify-center' : ''
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setTheme(opt.id)}
+                    aria-pressed={active}
+                    className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-[11px] font-medium transition-all whitespace-nowrap ${
+                      active
+                        ? 'hud-pill-active font-semibold'
+                        : 'text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
                     }`}
                   >
-                    <div className="inline-flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-400/45 bg-[#0f172a]/90 text-slate-100 shadow-[0_0_12px_rgba(0,240,255,0.2)]">
-                      <Icon className="h-4 w-4 sm:h-5 sm:w-5 text-[#00F0FF]" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className={`font-display text-sm font-bold sm:text-lg ${valueColor}`}>
-                        {stat.value}
-                      </p>
-                      <p className="truncate font-sans text-[11px] sm:text-xs text-slate-300">{stat.label}</p>
-                    </div>
-                  </div>
+                    <Icon className="h-3.5 w-3.5" />
+                    <span>{opt.label}</span>
+                  </button>
                 );
               })}
             </div>
-          </div>
 
-          {/* Future-Web AI Visitor Lens + 3D WebGL Neural Core & Executive Portrait */}
-          <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch">
-            <div className="neon-border-flow hud-reticle rounded-2xl bg-gradient-to-br from-[#00F0FF]/70 via-[#B026FF]/60 to-[#00FF9D]/65 p-[1.5px] shadow-[0_0_30px_rgba(0,240,255,0.18)] lg:col-span-7">
-              <div className="holo-sheen flex h-full flex-col justify-between rounded-[15px] bg-[#070d20]/95 p-6 backdrop-blur-md sm:p-7">
+            <button
+              type="button"
+              onClick={() => setIsAiTwinOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1 font-mono text-[11px] font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] whitespace-nowrap"
+            >
+              <Bot className="h-3.5 w-3.5 text-[var(--accent)]" />
+              <span>Ask AI Twin</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* 3. Multi-Page Viewport */}
+      <main className="relative z-10 mx-auto max-w-7xl px-4 py-8 sm:px-8 sm:py-12">
+        {/* ==============================================================
+            PAGE 1: OVERVIEW
+            ============================================================== */}
+        {page === 'overview' && (
+          <div className="space-y-12">
+            {/* Editorial Sci-Fi Hero Frame showcasing Extracted Developer + Cyber City + AI Mind Landscape */}
+            <GlassPanel reticle className="relative overflow-hidden rounded-3xl p-6 sm:p-8 lg:p-10">
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+                <img
+                  src={
+                    theme === 'light'
+                      ? architecturalWorkspaceHero
+                      : theme === 'cyber'
+                        ? '/assets/aistudio/image_72b6f294.png'
+                        : extractedCyberBg
+                  }
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  className={`h-full w-full object-cover transition-opacity duration-500 ${
+                    theme === 'light'
+                      ? 'object-right opacity-[0.28] saturate-[1.08]'
+                      : theme === 'dark'
+                        ? 'object-center opacity-[0.72] saturate-[1.15]'
+                        : 'object-right opacity-[0.68] saturate-[1.28]'
+                  }`}
+                />
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      theme === 'light'
+                        ? 'linear-gradient(100deg, rgba(236,245,255,0.92) 34%, rgba(226,240,255,0.7) 66%, rgba(205,229,255,0.42) 100%)'
+                        : theme === 'dark'
+                          ? 'linear-gradient(100deg, rgba(4,11,26,0.76) 28%, rgba(4,11,26,0.42) 58%, rgba(8,21,48,0.28) 100%)'
+                          : 'linear-gradient(100deg, rgba(2,4,13,0.8) 28%, rgba(2,4,13,0.46) 62%, rgba(8,12,34,0.24) 100%)',
+                  }}
+                />
+              </div>
+
+              <div className="relative z-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+                <div className="flex flex-col justify-between lg:col-span-7">
+                  <div>
+                    <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3 py-1 font-mono text-xs font-semibold text-[var(--accent)] shadow-[0_0_16px_var(--glow-primary)]">
+                      <Orbit className="h-3.5 w-3.5 shrink-0" />
+                      <span>{PORTFOLIO_PROFILE.statusPill}</span>
+                    </div>
+
+                    <p className="hud-gradient-text mt-3 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+                      {PORTFOLIO_PROFILE.name}
+                    </p>
+                    <p className="mt-0.5 font-mono text-xs font-semibold text-[var(--accent-secondary)] sm:text-sm">
+                      {PORTFOLIO_PROFILE.subtitle}
+                    </p>
+
+                    <h1 className="mt-4 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl lg:text-[2.85rem] lg:leading-[1.12]">
+                      Building Scalable Digital Experiences{' '}
+                      <span className="hud-accent-gradient">
+                        with Modern Engineering &amp; AI
+                      </span>
+                    </h1>
+
+                    <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+                      {PORTFOLIO_PROFILE.heroSupporting}
+                    </p>
+
+                    <p className="mt-3 font-mono text-xs font-semibold text-[var(--metric-accent)]">
+                      {PORTFOLIO_PROFILE.tagline}
+                    </p>
+
+                    {/* Glassmorphism Clickable Contact Strip */}
+                    <div className="mt-5 inline-flex max-w-full flex-wrap items-center gap-x-3.5 gap-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/85 px-4 py-2.5 font-mono text-xs text-[var(--text-secondary)] backdrop-blur-md">
+                      <span className="inline-flex items-center gap-1.5">
+                        <MapPin className="h-3.5 w-3.5 text-[var(--accent)]" />
+                        <span>{PORTFOLIO_PROFILE.location}</span>
+                      </span>
+                      <span aria-hidden="true" className="text-[var(--text-muted)]">
+                        |
+                      </span>
+                      <a
+                        href={`tel:${PORTFOLIO_PROFILE.phone.replace(/\s+/g, '')}`}
+                        className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent)]"
+                      >
+                        <Phone className="h-3.5 w-3.5 text-[var(--metric-accent)]" />
+                        <span>{PORTFOLIO_PROFILE.phone}</span>
+                      </a>
+                      <span aria-hidden="true" className="text-[var(--text-muted)]">
+                        |
+                      </span>
+                      <a
+                        href={`mailto:${PORTFOLIO_PROFILE.email}`}
+                        className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent)]"
+                      >
+                        <Mail className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
+                        <span>{PORTFOLIO_PROFILE.email}</span>
+                      </a>
+                      <span aria-hidden="true" className="text-[var(--text-muted)]">
+                        |
+                      </span>
+                      <a
+                        href={PORTFOLIO_PROFILE.linkedin}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent)]"
+                      >
+                        <Linkedin className="h-3.5 w-3.5 text-[var(--accent)]" />
+                        <span>linkedin.com/in/mkglooks</span>
+                      </a>
+                    </div>
+                  </div>
+
+                  {/* Primary Hero CTAs */}
+                  <div className="mt-7 flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => navigate('projects')}
+                      className="hud-btn-primary inline-flex items-center gap-2 rounded-lg px-5 py-2.5 font-display text-sm font-semibold whitespace-nowrap"
+                    >
+                      <Layers className="h-4 w-4" />
+                      <span>Explore My Work</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => openCvModal('standard')}
+                      className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 font-display text-sm font-semibold text-[var(--text-primary)] transition-all hover:-translate-y-0.5 hover:border-[var(--accent)] whitespace-nowrap"
+                    >
+                      <Download className="h-4 w-4 text-[var(--accent)]" />
+                      <span>Download CV</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => navigate('journey', 'contact')}
+                      className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-4 py-2.5 font-display text-sm font-semibold text-[var(--text-primary)] transition-all hover:-translate-y-0.5 hover:border-[var(--accent-secondary)] whitespace-nowrap"
+                    >
+                      <Send className="h-4 w-4 text-[var(--accent-secondary)]" />
+                      <span>Let&apos;s Connect</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Right Column: Full Uncropped Executive Visual Summary */}
+                <div className="lg:col-span-5">
+                  <GlassPanel reticle sheen className="flex flex-col justify-between rounded-2xl p-3 sm:p-4">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightboxImage({
+                          src: PORTFOLIO_PROFILE.bannerBuildingNext,
+                          alt: 'Mohit Kumar Gupta — Building Scalable Digital Experiences Infographic',
+                          title: "Building What's Next · Architecture Summary",
+                        })
+                      }
+                      aria-label="Expand architecture infographic fullscreen"
+                      className="group relative block w-full cursor-zoom-in overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[#050a18] text-left"
+                    >
+                      <img
+                        src={PORTFOLIO_PROFILE.bannerBuildingNext}
+                        alt="Mohit Kumar Gupta — Building Scalable Digital Experiences Infographic"
+                        referrerPolicy="no-referrer"
+                        className="block h-auto w-full object-contain transition-transform duration-300 group-hover:scale-[1.015]"
+                      />
+                      <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-md border border-cyan-400/40 bg-slate-950/80 px-2 py-1 font-mono text-[10px] font-semibold text-cyan-200 backdrop-blur-sm transition-colors group-hover:border-cyan-300 group-hover:text-white">
+                        <Maximize2 className="h-3 w-3" />
+                        <span>Expand</span>
+                      </span>
+                    </button>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1">
+                      <p className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--text-muted)]">
+                        <Radar className="h-3.5 w-3.5 text-[var(--accent)]" />
+                        <span>Visual Architecture · 15+ Years</span>
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => navigate('mind-map')}
+                        className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[var(--accent)] hover:underline whitespace-nowrap"
+                      >
+                        <Compass className="h-3 w-3" />
+                        <span>Open Interactive Graph</span>
+                        <ArrowRight className="h-3 w-3" />
+                      </button>
+                    </div>
+                  </GlassPanel>
+                </div>
+              </div>
+              <EnergyWave theme={theme} position="inline" className="mt-7" />
+            </GlassPanel>
+
+            {/* Full-Width 5-Stat Domain Strip with Animated Experience Counters */}
+            <section aria-label="Experience domain highlights" className="space-y-2.5">
+              <GlassPanel reticle className="grid grid-cols-1 divide-y divide-[var(--border-subtle)] overflow-hidden rounded-2xl sm:grid-cols-2 lg:grid-cols-5 lg:divide-x lg:divide-y-0">
+                {BANNER_STATS.map((stat) => {
+                  const StatIcon = getStatIcon(stat.id);
+                  const toneStyles =
+                    stat.tone === 'purple'
+                      ? 'bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary)] border-[var(--accent-secondary)]/35 shadow-[0_0_16px_var(--glow-secondary)]'
+                      : stat.tone === 'emerald'
+                        ? 'bg-[var(--metric-soft)] text-[var(--metric-accent)] border-[var(--metric-accent)]/35 shadow-[0_0_16px_var(--glow-primary)]'
+                        : 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent)]/35 shadow-[0_0_16px_var(--glow-primary)]';
+
+                  const valueColor =
+                    stat.tone === 'purple'
+                      ? 'text-[var(--accent-secondary)]'
+                      : stat.tone === 'emerald'
+                        ? 'text-[var(--metric-accent)]'
+                        : 'text-[var(--accent)]';
+
+                  return (
+                    <div key={stat.id} className="holo-sheen flex items-start gap-3.5 px-4 py-4 sm:px-5">
+                      <div
+                        className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${toneStyles}`}
+                      >
+                        <StatIcon className="h-5 w-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className={`font-display text-lg font-bold sm:text-xl ${valueColor}`}>
+                          <ExperienceCounterValue target={stat.targetNumber} suffix={stat.suffix} />
+                        </p>
+                        <p className="mt-0.5 text-xs font-semibold text-[var(--text-primary)]">
+                          {stat.label}
+                        </p>
+                        <p className="mt-0.5 text-[11px] leading-snug text-[var(--text-muted)]">
+                          {stat.description}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </GlassPanel>
+              <p className="text-center font-mono text-[11px] text-[var(--text-muted)]">
+                {PORTFOLIO_PROFILE.otherIndustries}
+              </p>
+            </section>
+
+            {/* Adaptive Visitor Lens + Interactive 3D Architecture Core */}
+            <section className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch">
+              <div className="theme-card cyber-glow-card hud-reticle flex flex-col justify-between rounded-2xl p-6 sm:p-7 lg:col-span-7">
                 <div>
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                      <p className="font-mono text-xs font-semibold text-[#00F0FF]">
-                        Adaptive AI Perspective
+                      <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-[var(--accent)]">
+                        <span
+                          aria-hidden="true"
+                          className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] shadow-[0_0_8px_var(--glow-primary)]"
+                        />
+                        <span>01 // Adaptive Perspective</span>
                       </p>
-                      <h3 className="mt-1 text-2xl font-bold tracking-tight text-white">
-                        Future-Ready Engineering Brief
-                      </h3>
+                      <h2 className="mt-1 text-2xl font-bold text-[var(--text-primary)]">
+                        Executive Engineering Brief
+                      </h2>
                     </div>
 
-                    {/* Interactive Visitor Lens Switcher */}
-                    <div className="inline-flex flex-wrap gap-1 rounded-xl border border-cyan-500/35 bg-[#05050A] p-1 self-start">
+                    <div className="inline-flex flex-wrap gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-1 self-start">
                       {VISITOR_LENSES.map((lens) => {
                         const active = lens.id === activeLens.id;
                         return (
@@ -593,10 +678,10 @@ export function App() {
                             key={lens.id}
                             type="button"
                             onClick={() => setActiveLensId(lens.id)}
-                            className={`rounded-lg px-2.5 py-1.5 font-mono text-[11px] font-medium transition-colors whitespace-nowrap ${
+                            className={`rounded-lg px-2.5 py-1.5 font-mono text-[11px] font-medium transition-all whitespace-nowrap ${
                               active
-                                ? 'bg-[#00F0FF] font-bold text-[#05050A] shadow-[0_0_14px_rgba(0,240,255,0.45)]'
-                                : 'text-slate-300 hover:text-white'
+                                ? 'hud-pill-active font-semibold'
+                                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
                             }`}
                           >
                             {lens.label}
@@ -606,19 +691,19 @@ export function App() {
                     </div>
                   </div>
 
-                  <h4 className="mt-5 font-display text-lg font-bold text-cyan-200">
+                  <h3 className="mt-5 font-display text-lg font-bold text-[var(--text-primary)]">
                     {activeLens.headline}
-                  </h4>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-300 sm:text-base">
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
                     {activeLens.brief}
                   </p>
 
-                  <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-xs text-[#00FF9D]">
+                  <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-xs font-medium text-[var(--metric-accent)]">
                     {activeLens.keyFocus.map((point, index) => (
                       <React.Fragment key={point}>
                         <span>{point}</span>
                         {index < activeLens.keyFocus.length - 1 && (
-                          <span aria-hidden="true" className="text-slate-600">
+                          <span aria-hidden="true" className="text-[var(--text-muted)]">
                             ·
                           </span>
                         )}
@@ -627,231 +712,243 @@ export function App() {
                   </div>
                 </div>
 
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-cyan-500/20 pt-4">
-                  <p className="font-mono text-[11px] text-slate-400">
-                    Adaptive Summary Mode · Tailored to your role
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4">
+                  <p className="font-mono text-[11px] text-[var(--text-muted)]">
+                    Tailored executive summary by audience role
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => askAiTwinWithPrompt(activeLens.recommendedPrompt)}
-                    className="inline-flex items-center gap-2 rounded-lg border border-purple-400/50 bg-purple-500/15 px-3.5 py-1.5 font-mono text-xs font-semibold text-purple-200 transition-colors hover:border-[#B026FF] hover:text-white"
-                  >
-                    <Bot className="h-3.5 w-3.5 text-[#B026FF]" />
-                    <span>Deep-Dive with AI Twin</span>
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => openCvModal('manager')}
+                      className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3 py-1.5 font-mono text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)]"
+                    >
+                      Compare CV Editions
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => askAiTwinWithPrompt(activeLens.recommendedPrompt)}
+                      className="hud-btn-primary inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 font-mono text-xs font-semibold"
+                    >
+                      <Bot className="h-3.5 w-3.5" />
+                      <span>Ask AI Twin</span>
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* Interactive 3D WebGL Neural Core + Executive Portrait */}
-            <div className="neon-border-flow hud-reticle rounded-2xl bg-gradient-to-br from-[#B026FF]/70 via-[#00F0FF]/60 to-[#00FF9D]/65 p-[1.5px] shadow-[0_0_30px_rgba(176,38,255,0.18)] lg:col-span-5">
-              <div className="flex h-full flex-col justify-between rounded-[15px] bg-[#070d20]/95 p-6 backdrop-blur-md">
+              {/* Right: Executive Identity + Interactive 3D Architecture Core */}
+              <div className="theme-card cyber-glow-card hud-reticle flex flex-col justify-between rounded-2xl p-6 lg:col-span-5">
                 <div className="flex items-center gap-4">
                   <img
                     src={PORTFOLIO_PROFILE.portrait}
                     alt="Mohit Kumar Gupta"
                     referrerPolicy="no-referrer"
-                    className="h-20 w-20 shrink-0 rounded-2xl border border-cyan-400/55 object-cover shadow-[0_0_22px_rgba(0,240,255,0.28)]"
+                    className="h-16 w-16 shrink-0 rounded-xl border border-[var(--accent)]/40 object-cover shadow-[0_0_18px_var(--glow-primary)]"
                   />
                   <div className="min-w-0">
-                    <p className="font-mono text-[11px] text-[#00FF9D]">ALMERE, NETHERLANDS</p>
-                    <p className="mt-0.5 truncate font-display text-lg font-bold text-white">
+                    <p className="font-mono text-[11px] font-semibold text-[var(--metric-accent)]">
+                      Almere, Netherlands
+                    </p>
+                    <p className="mt-0.5 truncate font-display text-lg font-bold text-[var(--text-primary)]">
                       {PORTFOLIO_PROFILE.name}
                     </p>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                    <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                       B.Tech CSE · English (Fluent) · Hindi (Native)
                     </p>
                   </div>
                 </div>
 
-                <div className="my-4 flex justify-center">
+                <div className="my-4">
                   <NeuroCore3D />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 border-t border-cyan-500/20 pt-4 font-mono text-xs">
-                  <div className="rounded-xl border border-cyan-500/25 bg-[#05050A]/80 p-3">
-                    <p className="text-slate-400">Current Base</p>
-                    <p className="mt-1 font-semibold text-white">Sogeti / ABN AMRO</p>
+                <div className="grid grid-cols-2 gap-3 border-t border-[var(--border-subtle)] pt-4 font-mono text-xs">
+                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-3">
+                    <p className="text-[var(--text-muted)]">Current Employer</p>
+                    <p className="mt-1 font-semibold text-[var(--text-primary)]">
+                      Sogeti Netherlands
+                    </p>
                   </div>
-                  <div className="rounded-xl border border-purple-500/25 bg-[#05050A]/80 p-3">
-                    <p className="text-slate-400">Focus</p>
-                    <p className="mt-1 font-semibold text-[#00F0FF]">Nx · Signals · AI</p>
+                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-3">
+                    <p className="text-[var(--text-muted)]">Focus</p>
+                    <p className="mt-1 font-semibold text-[var(--accent)]">Nx · Signals · AI</p>
                   </div>
                 </div>
               </div>
-            </div>
+            </section>
+
+            <SectionDivider label="Core Engineering Capabilities" />
+
+            {/* Core Stack Ribbon & 5 Engineering Capability Panels */}
+            <section>
+              <ScalableAboutBanner
+                onSelectTechCategory={handleSelectTechCategory}
+                onContactClick={() => navigate('journey', 'contact')}
+              />
+            </section>
           </div>
-        </section>
+        )}
 
-        <div aria-hidden="true" className="cyber-divider mx-auto max-w-7xl" />
-
-        {/* 5. Cybertronic Career Timeline & Mission Console */}
-        <section id="timeline" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-16 sm:px-8 lg:py-24">
-          <div className="flex flex-col gap-2">
-            <p className="font-mono text-xs font-semibold tracking-wider text-[#B026FF]">
-              SYS.NEURO // 02 · Career Trajectory &amp; Mission Control
-            </p>
-            <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Interactive Career Timeline
-            </h2>
-            <p className="max-w-2xl text-sm text-slate-300">
-              Select any career chapter along the neural rail to inspect verified architecture
-              outcomes, telemetry metrics, and domain tech stacks.
-            </p>
-          </div>
-
-          {/* Interactive Hanging Company Lanyard Badges */}
-          <CareerJourneyBadges
-            selectedRoleId={selectedTimelineRoleId}
-            onSelectRole={(id) => {
-              setSelectedTimelineRoleId(id);
-            }}
-            onSelectTechCategory={handleBannerTechClick}
-          />
-
-          <TimelineMissionConsole
-            selectedRoleId={selectedTimelineRoleId}
-            onSelectRoleId={setSelectedTimelineRoleId}
-            onAskAiTwin={askAiTwinWithPrompt}
-            onSelectTechTag={(category) => {
-              setTechFilter(category);
-              document.getElementById('tech-stack')?.scrollIntoView({ behavior: 'smooth' });
-            }}
-          />
-        </section>
-
-        <div aria-hidden="true" className="cyber-divider mx-auto max-w-7xl" />
-
-        {/* 6. Neural Capability & Tech Stack Matrix */}
-        <section id="tech-stack" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-16 sm:px-8 lg:py-24">
-          <div>
-            <p className="font-mono text-xs font-semibold tracking-wider text-[#00FF9D]">
-              SYS.NEURO // 03 · Technical Arsenal &amp; Proof Matrix
-            </p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Interactive Tech Stack Matrix
-            </h2>
-            <p className="mt-2 max-w-2xl text-sm text-slate-300">
-              Filter by engineering domain or click any capability to inspect where Mohit deployed it
-              in production and its measurable outcome.
-            </p>
-          </div>
-
-          <TechNeuralMatrix
-            activeCategory={techFilter}
-            onCategoryChange={setTechFilter}
-            onAskAiTwin={askAiTwinWithPrompt}
-          />
-        </section>
-
-        <div aria-hidden="true" className="cyber-divider mx-auto max-w-7xl" />
-
-        {/* 7. Featured Portfolio Case Studies (Holo-Deck Grid) */}
-        <section id="portfolio" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-16 sm:px-8 lg:py-24">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        {/* ==============================================================
+            PAGE 2: MIND MAP & INFOGRAPHICS + TECH STACK MATRIX
+            ============================================================== */}
+        {page === 'mind-map' && (
+          <div className="space-y-12">
             <div>
-              <p className="font-mono text-xs font-semibold tracking-wider text-[#00F0FF]">
-                SYS.NEURO // 04 · Mission-Critical Systems
+              <p className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-3 py-1 font-mono text-xs font-semibold text-[var(--accent)] shadow-[0_0_14px_var(--glow-primary)]">
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+                <span>02 // Visual Knowledge Architecture</span>
               </p>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                Featured Portfolio Case Studies
-              </h2>
+              <h1 className="mt-2.5 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+                Interactive Mind Map &amp;{' '}
+                <span className="hud-accent-gradient">Impact Infographics</span>
+              </h1>
+              <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+                Filter by domain or click any node in the graph below to trace how Mohit connects
+                enterprise architecture, banking and aviation delivery, AI automation, and
+                engineering leadership.
+              </p>
             </div>
-            <p className="font-mono text-xs text-slate-400">
-              Inspect any system blueprint or launch the 3D WebGL Aviation model
-            </p>
-          </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
-            {FEATURED_CASE_STUDIES.map((study) => {
-              const borderGrad =
-                study.accent === 'purple'
-                  ? 'from-[#B026FF] via-fuchsia-500 to-indigo-500 shadow-[0_0_28px_rgba(176,38,255,0.22)] hover:shadow-[0_0_38px_rgba(176,38,255,0.42)]'
-                  : study.accent === 'emerald'
-                    ? 'from-[#00FF9D] via-teal-400 to-[#00F0FF] shadow-[0_0_28px_rgba(0,255,157,0.2)] hover:shadow-[0_0_38px_rgba(0,255,157,0.4)]'
-                    : 'from-[#00F0FF] via-sky-400 to-[#B026FF] shadow-[0_0_28px_rgba(0,240,255,0.22)] hover:shadow-[0_0_38px_rgba(0,240,255,0.42)]';
-              return (
-                <div
-                  key={study.id}
-                  className={`neon-border-flow hud-reticle rounded-2xl bg-gradient-to-br p-[1.5px] transition-all duration-300 hover:-translate-y-1.5 ${borderGrad}`}
-                >
-                  <article className="holo-sheen flex h-full flex-col justify-between overflow-hidden rounded-[15px] bg-[#070d20]/95 backdrop-blur-md">
-                    {/* Cybertronic Schematic Header Graphic */}
-                    <div className="relative border-b border-slate-800/80 bg-[#05050A]/85 px-6 py-4">
+            <InteractiveMindMap onAskAiTwin={askAiTwinWithPrompt} />
+
+            <div className="border-t border-[var(--border-subtle)] pt-10" id="tech-matrix">
+              <div>
+                <p className="font-mono text-xs font-semibold text-[var(--metric-accent)]">
+                  Technical Stack Matrix
+                </p>
+                <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+                  Filterable Engineering Arsenal
+                </h2>
+                <p className="mt-1.5 max-w-2xl text-sm text-[var(--text-secondary)]">
+                  Click any technology tile to inspect where it was deployed in production and its
+                  verified outcome.
+                </p>
+              </div>
+
+              <TechNeuralMatrix
+                activeCategory={techFilter}
+                onCategoryChange={setTechFilter}
+                onAskAiTwin={askAiTwinWithPrompt}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* ==============================================================
+            PAGE 3: PROJECTS & 3D SHOWCASE
+            ============================================================== */}
+        {page === 'projects' && (
+          <div className="space-y-12">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-3 py-1 font-mono text-xs font-semibold text-[var(--accent)] shadow-[0_0_14px_var(--glow-primary)]">
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+                  <span>03 // Enterprise Systems &amp; 3D Delivery</span>
+                </p>
+                <h1 className="mt-2.5 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+                  Featured Portfolio{' '}
+                  <span className="hud-accent-gradient">Case Studies</span>
+                </h1>
+              </div>
+              <p className="font-mono text-xs text-[var(--text-muted)]">
+                Inspect interactive architecture blueprints or open the 3D WebGL aircraft model
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+              {FEATURED_CASE_STUDIES.map((study) => {
+                const DomainIcon = getStudyDomainIcon(study.domain);
+                return (
+                  <article
+                    key={study.id}
+                    className="theme-card cyber-glow-card hud-reticle holo-sheen flex flex-col justify-between overflow-hidden rounded-2xl transition-transform duration-200 hover:-translate-y-1"
+                  >
+                    {/* Schematic Topology Header */}
+                    <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-6 py-4">
                       <div className="flex items-center justify-between font-mono text-[11px]">
-                        <span className="text-slate-400">{study.domain}</span>
-                        <span className="text-[#00F0FF]">System Blueprint</span>
+                        <span className="inline-flex items-center gap-1.5 text-[var(--text-muted)]">
+                          <DomainIcon className="h-3.5 w-3.5 text-[var(--accent)]" />
+                          <span>{study.domain}</span>
+                        </span>
+                        <span className="font-semibold text-[var(--accent)]">System Blueprint</span>
                       </div>
 
-                      <svg
-                        viewBox="0 0 320 64"
-                        aria-hidden="true"
-                        className="mt-3 h-14 w-full"
-                      >
-                        <defs>
-                          <linearGradient id={`grad-${study.id}`} x1="0%" y1="0%" x2="100%" y2="0%">
-                            <stop
-                              offset="0%"
-                              stopColor={
-                                study.accent === 'purple'
-                                  ? '#B026FF'
-                                  : study.accent === 'emerald'
-                                    ? '#00FF9D'
-                                    : '#00F0FF'
-                              }
-                              stopOpacity="0.85"
-                            />
-                            <stop offset="100%" stopColor="#00F0FF" stopOpacity="0.4" />
-                          </linearGradient>
-                        </defs>
+                      <svg viewBox="0 0 320 64" aria-hidden="true" className="mt-3 h-12 w-full">
                         <line
                           x1="28"
                           y1="32"
                           x2="292"
                           y2="32"
-                          stroke={`url(#grad-${study.id})`}
+                          stroke="currentColor"
+                          className="synapse-flow-line text-[var(--accent)] opacity-60"
                           strokeWidth="1.5"
-                          strokeDasharray="4 4"
                         />
-                        {[28, 116, 204, 292].map((cx, i) => (
+                        {[28, 116, 204, 292].map((cx, nodeIdx) => (
                           <g key={cx}>
                             <circle
                               cx={cx}
                               cy="32"
-                              r="11"
-                              fill="#080d1d"
-                              stroke={`url(#grad-${study.id})`}
+                              r="10"
+                              fill="var(--bg-surface-solid)"
+                              stroke={
+                                nodeIdx % 2 === 0 ? 'var(--accent)' : 'var(--accent-secondary)'
+                              }
                               strokeWidth="1.5"
                             />
                             <circle
                               cx={cx}
                               cy="32"
                               r="3.5"
-                              fill={
-                                i % 2 === 0
-                                  ? study.accent === 'emerald'
-                                    ? '#00FF9D'
-                                    : '#00F0FF'
-                                  : '#B026FF'
-                              }
+                              fill={nodeIdx === 3 ? 'var(--metric-accent)' : 'var(--accent)'}
                             />
                           </g>
                         ))}
                       </svg>
                     </div>
 
-                    {/* Body */}
+                    {/* Card Content with Anonymised 5-Pillar Structure */}
                     <div className="flex flex-1 flex-col justify-between p-6">
                       <div>
-                        <h3 className="text-xl font-bold text-white">{study.title}</h3>
-                        <p className="mt-3 text-sm leading-relaxed text-slate-300">{study.summary}</p>
+                        <h2 className="text-xl font-bold text-[var(--text-primary)]">
+                          {study.title}
+                        </h2>
+                        <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+                          {study.summary}
+                        </p>
 
-                        {/* Clean Unboxed Impact Metrics */}
-                        <div className="mt-5 border-t border-slate-800/80 pt-3.5 font-mono text-xs font-semibold text-[#00FF9D]">
-                          {study.metrics.join('  ·  ')}
+                        <dl className="mt-4 space-y-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-3.5 text-xs">
+                          <div>
+                            <dt className="font-mono text-[10px] font-semibold text-[var(--accent)]">
+                              Challenge
+                            </dt>
+                            <dd className="mt-0.5 leading-relaxed text-[var(--text-secondary)]">
+                              {study.challenge}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="font-mono text-[10px] font-semibold text-[var(--accent-secondary)]">
+                              Engineering Approach
+                            </dt>
+                            <dd className="mt-0.5 leading-relaxed text-[var(--text-secondary)]">
+                              {study.engineeringApproach}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="font-mono text-[10px] font-semibold text-[var(--metric-accent)]">
+                              My Contribution
+                            </dt>
+                            <dd className="mt-0.5 leading-relaxed text-[var(--text-secondary)]">
+                              {study.myContribution}
+                            </dd>
+                          </div>
+                        </dl>
+
+                        <div className="mt-4 border-t border-[var(--border-subtle)] pt-3 font-mono text-xs font-semibold text-[var(--metric-accent)]">
+                          {study.metrics.join(' · ')}
                         </div>
 
-                        <p className="mt-2 font-mono text-[11px] text-slate-400">
+                        <p className="mt-1.5 font-mono text-[11px] text-[var(--text-muted)]">
                           {study.stack.join(' · ')}
                         </p>
                       </div>
@@ -860,9 +957,9 @@ export function App() {
                         <button
                           type="button"
                           onClick={() => setActiveBlueprintStudy(study)}
-                          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-cyan-500/45 bg-cyan-500/10 px-4 py-2.5 font-mono text-xs font-semibold text-cyan-200 transition-colors hover:border-[#00F0FF] hover:bg-cyan-500/20 hover:text-white"
+                          className="hud-btn-primary inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 font-mono text-xs font-semibold"
                         >
-                          <Network className="h-4 w-4 text-[#00F0FF]" />
+                          <Network className="h-4 w-4" />
                           <span>Inspect Architecture Blueprint</span>
                         </button>
 
@@ -870,7 +967,7 @@ export function App() {
                           <button
                             type="button"
                             onClick={() => setIs3DAircraftOpen(true)}
-                            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-400/50 bg-emerald-500/15 px-4 py-2.5 font-mono text-xs font-semibold text-[#00FF9D] transition-colors hover:bg-emerald-500/25"
+                            className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--metric-accent)] bg-[var(--metric-soft)] px-4 py-2.5 font-mono text-xs font-semibold text-[var(--metric-accent)] transition-opacity hover:opacity-90"
                           >
                             <Box className="h-4 w-4" />
                             <span>Launch 3D Aircraft WebGL Model</span>
@@ -879,303 +976,253 @@ export function App() {
                       </div>
                     </div>
                   </article>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        <div aria-hidden="true" className="cyber-divider mx-auto max-w-7xl" />
-
-        {/* 8. AI, Sustainability & Future Vision */}
-        <section
-          id="ai-sustainability"
-          className="mx-auto max-w-7xl scroll-mt-20 px-5 py-16 sm:px-8 lg:py-24"
-        >
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-7">
-              <p className="font-mono text-xs font-semibold tracking-wider text-[#00FF9D]">
-                SYS.NEURO // 05 · AI-First &amp; Sustainable Web Vision
-              </p>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                Think Beyond Code: How People Will Experience the Future Web
-              </h2>
-              <p className="mt-3 text-base leading-relaxed text-slate-300">
-                The future web adapts dynamically to each human&apos;s intent—blending natural-language
-                AI twins, 3D spatial interfaces, low-carbon edge performance, and universal WCAG 2.2
-                accessibility so technology elevates how we think and solve problems.
-              </p>
+                );
+              })}
             </div>
 
-            <div className="lg:col-span-5">
-              <div className="mb-2.5 flex items-center justify-between gap-2">
-                <span className="font-mono text-[11px] text-slate-400">Visual Blueprint</span>
-                <div className="inline-flex rounded-lg border border-cyan-500/30 bg-[#05050A] p-0.5 font-mono text-[11px]">
+            <SectionDivider label="Executive Infographic Deck" />
+
+            {/* Executive Infographic Deck — Full Uncropped Sci-Fi Showcase */}
+            <div className="theme-card cyber-glow-card hud-reticle relative overflow-hidden rounded-3xl p-5 sm:p-7">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full blur-[90px]"
+                style={{
+                  background:
+                    'radial-gradient(circle, var(--accent-soft) 0%, var(--accent-secondary-soft) 50%, transparent 75%)',
+                }}
+              />
+
+              <div className="relative z-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex items-start gap-3.5">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent)] shadow-[0_0_16px_var(--glow-primary)]">
+                    <Radar className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="font-mono text-xs font-semibold text-[var(--accent)]">
+                      Executive Infographic Deck
+                    </p>
+                    <h2 className="mt-0.5 text-xl font-bold text-[var(--text-primary)] sm:text-2xl">
+                      Architecture &amp; Career Visual Summaries
+                    </h2>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="inline-flex flex-wrap gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-1 font-mono text-xs">
+                    {(
+                      [
+                        { id: 'buildingNext', label: "Building What's Next" },
+                        { id: 'leadershipCyber', label: 'Leadership Vision' },
+                        { id: 'beyondCode', label: 'Beyond Code' },
+                        { id: 'legacy', label: 'Engineering Legacy' },
+                        { id: 'leadershipDeck', label: 'Leadership Deck' },
+                      ] as const
+                    ).map((tab) => {
+                      const active = projectsBannerTab === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => setProjectsBannerTab(tab.id)}
+                          className={`rounded-lg px-3 py-1.5 transition-all whitespace-nowrap ${
+                            active
+                              ? 'hud-pill-active font-semibold'
+                              : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
                   <button
                     type="button"
-                    onClick={() => setVisionShowcaseTab('ai')}
-                    className={`rounded-md px-2.5 py-1 transition-colors whitespace-nowrap ${
-                      visionShowcaseTab === 'ai'
-                        ? 'bg-[#00F0FF] font-bold text-[#05050A]'
-                        : 'text-slate-300 hover:text-white'
-                    }`}
+                    onClick={() => setLightboxImage(activeProjectsBanner)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 font-mono text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] whitespace-nowrap"
                   >
-                    AI Innovation
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setVisionShowcaseTab('leadership')}
-                    className={`rounded-md px-2.5 py-1 transition-colors whitespace-nowrap ${
-                      visionShowcaseTab === 'leadership'
-                        ? 'bg-[#B026FF] font-bold text-white'
-                        : 'text-slate-300 hover:text-white'
-                    }`}
-                  >
-                    Leadership
+                    <Maximize2 className="h-3.5 w-3.5 text-[var(--accent)]" />
+                    <span>Fullscreen</span>
                   </button>
                 </div>
               </div>
 
-              <div className="neon-border-flow rounded-2xl bg-gradient-to-r from-[#00F0FF]/80 via-[#B026FF]/75 to-[#00FF9D]/80 p-[1.5px] shadow-[0_0_32px_rgba(0,240,255,0.2)]">
-                <div className="overflow-hidden rounded-[15px] bg-[#070d20]/95 p-2 backdrop-blur-md">
-                  <img
-                    src={
-                      visionShowcaseTab === 'leadership'
-                        ? PORTFOLIO_PROFILE.leadershipBanner
-                        : '/assets/aistudio/Think_Beyond_Code__AI_Innovation_Portfolio_c53489d1.png'
-                    }
-                    alt={
-                      visionShowcaseTab === 'leadership'
-                        ? 'Mohit Kumar Gupta — Future-Ready Engineering Leadership & Architecture'
-                        : 'Mohit Kumar Gupta — Robotic Hand, AI Neural Mind, Aviation & Cyber Skyline'
-                    }
-                    referrerPolicy="no-referrer"
-                    className="aspect-[16/9] w-full rounded-xl object-cover"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* 3 Futuristic Vision Cards */}
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {VISION_CARDS.map((card) => {
-              const Icon = getVisionIcon(card.id);
-              const classes = getAccentClasses(card.accent);
-              const borderGrad =
-                card.accent === 'purple'
-                  ? 'from-[#B026FF]/85 via-fuchsia-500/75 to-indigo-400/80 shadow-[0_0_24px_rgba(176,38,255,0.2)]'
-                  : card.accent === 'emerald'
-                    ? 'from-[#00FF9D]/85 via-teal-400/75 to-[#00F0FF]/80 shadow-[0_0_24px_rgba(0,255,157,0.18)]'
-                    : 'from-[#00F0FF]/85 via-sky-400/75 to-[#B026FF]/80 shadow-[0_0_24px_rgba(0,240,255,0.2)]';
-              return (
-                <div
-                  key={card.id}
-                  className={`neon-border-flow hud-reticle rounded-2xl bg-gradient-to-br p-[1.5px] transition-all duration-300 hover:-translate-y-1.5 ${borderGrad}`}
-                >
-                  <div className="holo-sheen h-full rounded-[15px] bg-[#070d20]/95 p-6 backdrop-blur-md">
-                    <div
-                      className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border ${classes.iconBg}`}
-                    >
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <p className="mt-4 font-mono text-xs text-slate-400">{card.subtitle}</p>
-                    <h3 className="mt-1 text-xl font-bold text-white">{card.title}</h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
-                      {card.description}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Interactive AI-Driven Engineering Workflow Studio */}
-          <div className="mt-10">
-            <AiWorkflowStudio onAskAiTwin={askAiTwinWithPrompt} />
-          </div>
-
-          {/* Interactive AI Architecture Impact Simulator */}
-          <div className="mt-8">
-            <ImpactSimulator />
-          </div>
-        </section>
-
-        <div aria-hidden="true" className="cyber-divider mx-auto max-w-7xl" />
-
-        {/* 10. Contact Section: Neural Uplink */}
-        <section id="contact" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-16 sm:px-8 lg:py-24">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="font-mono text-xs font-semibold tracking-wider text-[#00F0FF]">
-                SYS.NEURO // 06 · Direct Uplink &amp; Collaboration
-              </p>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                Connect &amp; Collaborate
-              </h2>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setIsCvModalOpen(true)}
-              className="inline-flex items-center gap-2 self-start rounded-xl border border-cyan-500/40 bg-[#080d1d]/85 px-4 py-2 font-mono text-xs font-semibold text-[#00F0FF] transition-colors hover:border-[#00F0FF] hover:bg-cyan-500/10 sm:self-auto"
-            >
-              <Download className="h-3.5 w-3.5" />
-              <span>Open Executive CV Dossier</span>
-            </button>
-          </div>
-
-          <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
-            {/* Clickable Glass Contact Channels */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
-              <div className="flex items-center gap-4 rounded-2xl border border-cyan-400/50 bg-[#070d20]/90 p-5 shadow-[0_0_20px_rgba(0,240,255,0.14)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#00F0FF] hover:shadow-[0_0_26px_rgba(0,240,255,0.28)]">
-                <div className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-cyan-400/40 bg-cyan-500/15 text-[#00F0FF]">
-                  <MapPin className="h-5 w-5" />
-                </div>
-                <div>
-                  <p className="font-mono text-xs text-slate-400">Location</p>
-                  <p className="mt-0.5 font-display text-base font-bold text-white">
-                    {PORTFOLIO_PROFILE.location}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between gap-3 rounded-2xl border border-purple-400/50 bg-[#070d20]/90 p-5 shadow-[0_0_20px_rgba(176,38,255,0.14)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B026FF] hover:shadow-[0_0_26px_rgba(176,38,255,0.28)]">
-                <a
-                  href={`mailto:${PORTFOLIO_PROFILE.email}`}
-                  className="flex min-w-0 items-center gap-4"
-                >
-                  <div className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-purple-400/40 bg-purple-500/15 text-[#B026FF]">
-                    <Mail className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="font-mono text-xs text-slate-400">Direct Email</p>
-                    <p className="mt-0.5 truncate font-mono text-sm font-semibold text-white">
-                      {PORTFOLIO_PROFILE.email}
-                    </p>
-                  </div>
-                </a>
-
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  aria-label="Copy email address"
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-700 bg-[#05050A] text-slate-300 transition-colors hover:border-[#00F0FF] hover:text-[#00F0FF]"
-                >
-                  {copiedEmail ? (
-                    <Check className="h-4 w-4 text-[#00FF9D]" />
-                  ) : (
-                    <Copy className="h-4 w-4" />
-                  )}
-                </button>
-              </div>
-
-              <a
-                href={`tel:${PORTFOLIO_PROFILE.phone.replace(/\s+/g, '')}`}
-                className="flex items-center gap-4 rounded-2xl border border-emerald-400/50 bg-[#070d20]/90 p-5 shadow-[0_0_20px_rgba(0,255,157,0.14)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#00FF9D] hover:shadow-[0_0_26px_rgba(0,255,157,0.28)]"
+              <button
+                type="button"
+                onClick={() => setLightboxImage(activeProjectsBanner)}
+                aria-label={`Open ${activeProjectsBanner.title} in fullscreen viewer`}
+                className="group relative mt-5 block w-full cursor-zoom-in overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[#050a18] p-2 sm:p-3 text-left"
               >
-                <div className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald-400/40 bg-emerald-500/15 text-[#00FF9D]">
-                  <Phone className="h-5 w-5" />
-                </div>
-                <div>
-                  <p className="font-mono text-xs text-slate-400">Phone</p>
-                  <p className="mt-0.5 font-mono text-sm font-semibold text-white">
-                    {PORTFOLIO_PROFILE.phone}
-                  </p>
-                </div>
-              </a>
+                <img
+                  src={activeProjectsBanner.src}
+                  alt={activeProjectsBanner.alt}
+                  referrerPolicy="no-referrer"
+                  className="mx-auto block h-auto max-h-[700px] w-full rounded-xl object-contain transition-transform duration-300 group-hover:scale-[1.008]"
+                />
+              </button>
+            </div>
+          </div>
+        )}
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <a
-                  href={PORTFOLIO_PROFILE.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-cyan-400/50 bg-[#070d20]/90 p-4 shadow-[0_0_18px_rgba(0,240,255,0.14)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#00F0FF] hover:shadow-[0_0_24px_rgba(0,240,255,0.28)]"
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-400/40 bg-cyan-500/15 text-[#00F0FF]">
-                      <Linkedin className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="font-mono text-[11px] text-slate-400">LinkedIn</p>
-                      <p className="truncate font-mono text-xs font-semibold text-white">
-                        /in/mkglooks
-                      </p>
-                    </div>
-                  </div>
-                  <ExternalLink className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-                </a>
-
-                <a
-                  href={PORTFOLIO_PROFILE.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-purple-400/50 bg-[#070d20]/90 p-4 shadow-[0_0_18px_rgba(176,38,255,0.14)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B026FF] hover:shadow-[0_0_24px_rgba(176,38,255,0.28)]"
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-purple-400/40 bg-purple-500/15 text-[#B026FF]">
-                      <Github className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="font-mono text-[11px] text-slate-400">GitHub</p>
-                      <p className="truncate font-mono text-xs font-semibold text-white">
-                        /mkginfo
-                      </p>
-                    </div>
-                  </div>
-                  <ExternalLink className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-                </a>
-              </div>
+        {/* ==============================================================
+            PAGE 4: CAREER JOURNEY & CONTACT
+            ============================================================== */}
+        {page === 'journey' && (
+          <div className="space-y-12">
+            <div>
+              <p className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-3 py-1 font-mono text-xs font-semibold text-[var(--accent)] shadow-[0_0_14px_var(--glow-primary)]">
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+                <span>04 // 15+ Year Career Trajectory</span>
+              </p>
+              <h1 className="mt-2.5 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+                Interactive Career Timeline &amp;{' '}
+                <span className="hud-accent-gradient">Milestones</span>
+              </h1>
+              <p className="mt-2 max-w-2xl text-sm text-[var(--text-secondary)] sm:text-base">
+                Select any company lanyard badge or timeline milestone to inspect verified outcomes,
+                delivery metrics, and technology stacks.
+              </p>
             </div>
 
-            {/* Interactive Cybertronic Transmission Form */}
-            <div className="neon-border-flow rounded-2xl bg-gradient-to-br from-[#00F0FF]/80 via-[#B026FF]/75 to-[#00FF9D]/80 p-[1.5px] shadow-[0_0_34px_rgba(0,240,255,0.2)] lg:col-span-7">
-              <div className="hud-chamfer-card h-full bg-[#070d20]/95 p-6 backdrop-blur-md sm:p-8">
-                <h3 className="text-xl font-bold text-white">Send a Direct Message</h3>
-                <p className="mt-1 text-sm text-slate-400">
-                  Interested in Frontend Architecture leadership, Angular/Nx consulting, or AI-driven
-                  engineering? Choose a topic and send a note.
-                </p>
+            <CareerJourneyBadges
+              selectedRoleId={selectedTimelineRoleId}
+              onSelectRole={(id) => setSelectedTimelineRoleId(id)}
+              onSelectTechCategory={handleSelectTechCategory}
+              onOpenPoster={() =>
+                setLightboxImage({
+                  src: '/assets/aistudio/image_c4108f2c.png',
+                  alt: 'Mohit Kumar Gupta — Career Journey & Proven Track Record',
+                  title: 'Career Journey · Interactive Lanyard Progression',
+                })
+              }
+            />
 
-                {contactSent ? (
-                  <div className="mt-8 flex flex-col items-center justify-center rounded-xl border border-emerald-400/50 bg-emerald-500/10 p-8 text-center">
-                    <CheckCircle2 className="h-10 w-10 text-[#00FF9D]" />
-                    <p className="mt-3 font-display text-lg font-bold text-white">
-                      Message Prepared
-                    </p>
-                    <p className="mt-1 font-mono text-xs text-emerald-200">
-                      Topic: {contactTopic} · Ready for {PORTFOLIO_PROFILE.email}.
-                    </p>
-                    <a
-                      href={lastMailtoHref}
-                      className="mt-4 inline-flex items-center gap-2 rounded-xl border border-cyan-400/50 bg-[#00F0FF] px-4 py-2 font-mono text-xs font-bold text-[#05050A] shadow-[0_0_16px_rgba(0,240,255,0.35)] hover:bg-cyan-300"
-                    >
-                      <Mail className="h-3.5 w-3.5" />
-                      <span>Launch Email Client</span>
-                    </a>
+            <TimelineMissionConsole
+              selectedRoleId={selectedTimelineRoleId}
+              onSelectRoleId={setSelectedTimelineRoleId}
+              onAskAiTwin={askAiTwinWithPrompt}
+              onSelectTechTag={handleSelectTechCategory}
+            />
+
+            <SectionDivider label="Leadership & Values" />
+
+            <LeadershipValuesSection />
+
+            {/* Direct Contact Uplink */}
+            <section id="contact" className="border-t border-[var(--border-subtle)] pt-12">
+              <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+                <div className="lg:col-span-5">
+                  <p className="font-mono text-xs font-semibold text-[var(--accent)]">
+                    Direct Collaboration &amp; Hiring
+                  </p>
+                  <h2 className="mt-1.5 text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+                    Let&apos;s Build What&apos;s Next Together
+                  </h2>
+                  <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    Available for Senior / Lead Front-End Engineer, Frontend Architect, or
+                    Engineering Lead collaborations across the Netherlands and hybrid European
+                    teams.
+                  </p>
+
+                  <div className="theme-card cyber-glow-card hud-reticle mt-6 space-y-4 rounded-2xl p-6 text-sm">
+                    <div className="flex items-start gap-3">
+                      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
+                      <div>
+                        <p className="font-semibold text-[var(--text-primary)]">
+                          {PORTFOLIO_PROFILE.location}
+                        </p>
+                        <p className="text-xs text-[var(--text-muted)]">
+                          Languages: {PORTFOLIO_PROFILE.languages}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-3">
+                        <Mail className="h-4 w-4 shrink-0 text-[var(--accent-secondary)]" />
+                        <a
+                          href={`mailto:${PORTFOLIO_PROFILE.email}`}
+                          className="font-mono text-xs font-semibold text-[var(--text-primary)] hover:text-[var(--accent)]"
+                        >
+                          {PORTFOLIO_PROFILE.email}
+                        </a>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleCopyEmail}
+                        className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-2.5 py-1 font-mono text-[11px] text-[var(--text-secondary)] hover:border-[var(--accent)]"
+                      >
+                        {copiedEmail ? (
+                          <Check className="h-3 w-3 text-[var(--metric-accent)]" />
+                        ) : (
+                          <Copy className="h-3 w-3" />
+                        )}
+                        <span>{copiedEmail ? 'Copied' : 'Copy'}</span>
+                      </button>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <Phone className="h-4 w-4 shrink-0 text-[var(--metric-accent)]" />
+                      <a
+                        href={`tel:${PORTFOLIO_PROFILE.phone.replace(/\s+/g, '')}`}
+                        className="font-mono text-xs text-[var(--text-primary)] hover:text-[var(--accent)]"
+                      >
+                        {PORTFOLIO_PROFILE.phone}
+                      </a>
+                    </div>
+
+                    <div className="flex flex-wrap gap-3 border-t border-[var(--border-subtle)] pt-4">
+                      <a
+                        href={PORTFOLIO_PROFILE.linkedin}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3.5 py-2 font-mono text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent)]"
+                      >
+                        <Linkedin className="h-3.5 w-3.5 text-[var(--accent)]" />
+                        <span>LinkedIn</span>
+                        <ExternalLink className="h-3 w-3 opacity-70" />
+                      </a>
+
+                      <a
+                        href={PORTFOLIO_PROFILE.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3.5 py-2 font-mono text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent)]"
+                      >
+                        <Github className="h-3.5 w-3.5" />
+                        <span>GitHub</span>
+                        <ExternalLink className="h-3 w-3 opacity-70" />
+                      </a>
+                    </div>
                   </div>
-                ) : (
-                  <form onSubmit={handleContactSubmit} className="mt-6 space-y-4">
+                </div>
+
+                {/* Direct Message Form */}
+                <div className="lg:col-span-7">
+                  <form
+                    onSubmit={handleContactSubmit}
+                    className="theme-card cyber-glow-card hud-reticle space-y-5 rounded-2xl p-6 sm:p-8"
+                  >
                     <div>
-                      <p className="font-mono text-xs text-slate-300">Topic</p>
-                      <div className="mt-2 flex flex-wrap gap-2">
-                        {CONTACT_TOPICS.map((topic) => {
-                          const selected = contactTopic === topic;
-                          return (
-                            <button
-                              key={topic}
-                              type="button"
-                              onClick={() => setContactTopic(topic)}
-                              className={`rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors whitespace-nowrap ${
-                                selected
-                                  ? 'border-[#00F0FF] bg-[#00F0FF] font-bold text-[#05050A]'
-                                  : 'border-slate-700 bg-[#05050A]/80 text-slate-300 hover:border-cyan-400/60 hover:text-white'
-                              }`}
-                            >
-                              {topic}
-                            </button>
-                          );
-                        })}
+                      <p className="font-mono text-xs font-semibold text-[var(--text-muted)]">
+                        Inquiry Topic
+                      </p>
+                      <div className="mt-2.5 flex flex-wrap gap-2">
+                        {CONTACT_TOPICS.map((topic) => (
+                          <button
+                            key={topic}
+                            type="button"
+                            onClick={() => setContactTopic(topic)}
+                            className={`rounded-lg border px-3 py-1.5 font-mono text-xs transition-all whitespace-nowrap ${
+                              contactTopic === topic
+                                ? 'hud-pill-active border-transparent font-semibold'
+                                : 'border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
+                            }`}
+                          >
+                            {topic}
+                          </button>
+                        ))}
                       </div>
                     </div>
 
@@ -1183,9 +1230,9 @@ export function App() {
                       <div>
                         <label
                           htmlFor="contact-name"
-                          className="block font-mono text-xs text-slate-300"
+                          className="block font-mono text-xs font-medium text-[var(--text-secondary)]"
                         >
-                          Name
+                          Your Name
                         </label>
                         <input
                           id="contact-name"
@@ -1193,16 +1240,17 @@ export function App() {
                           required
                           value={contactName}
                           onChange={(e) => setContactName(e.target.value)}
-                          placeholder="Your name"
-                          className="mt-1.5 w-full rounded-xl border border-slate-700 bg-[#05050A]/80 px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#00F0FF] focus:outline-none"
+                          placeholder="Jane Doe"
+                          className="mt-1.5 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
                         />
                       </div>
+
                       <div>
                         <label
                           htmlFor="contact-email"
-                          className="block font-mono text-xs text-slate-300"
+                          className="block font-mono text-xs font-medium text-[var(--text-secondary)]"
                         >
-                          Email
+                          Email Address
                         </label>
                         <input
                           id="contact-email"
@@ -1210,8 +1258,8 @@ export function App() {
                           required
                           value={contactEmail}
                           onChange={(e) => setContactEmail(e.target.value)}
-                          placeholder="you@company.com"
-                          className="mt-1.5 w-full rounded-xl border border-slate-700 bg-[#05050A]/80 px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#00F0FF] focus:outline-none"
+                          placeholder="jane@company.com"
+                          className="mt-1.5 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
                         />
                       </div>
                     </div>
@@ -1219,7 +1267,7 @@ export function App() {
                     <div>
                       <label
                         htmlFor="contact-message"
-                        className="block font-mono text-xs text-slate-300"
+                        className="block font-mono text-xs font-medium text-[var(--text-secondary)]"
                       >
                         Message
                       </label>
@@ -1229,89 +1277,269 @@ export function App() {
                         required
                         value={contactMessage}
                         onChange={(e) => setContactMessage(e.target.value)}
-                        placeholder="Share details about your project, team, or role..."
-                        className="mt-1.5 w-full rounded-xl border border-slate-700 bg-[#05050A]/80 px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#00F0FF] focus:outline-none"
+                        placeholder="Share details about your team, frontend architecture goals, or role..."
+                        className="mt-1.5 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
                       />
                     </div>
 
-                    <button
-                      type="submit"
-                      className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#00F0FF] to-[#B026FF] px-6 py-3 font-display text-sm font-bold text-white shadow-[0_0_24px_rgba(0,240,255,0.3)] transition-transform hover:scale-[1.01]"
-                    >
-                      <Send className="h-4 w-4" />
-                      <span>Send Message</span>
-                    </button>
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      {contactSent ? (
+                        <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-[var(--metric-accent)]">
+                          <span className="inline-flex items-center gap-1.5">
+                            <CheckCircle2 className="h-4 w-4" />
+                            <span>Message prepared for {PORTFOLIO_PROFILE.email}.</span>
+                          </span>
+                          <a
+                            href={lastMailtoHref}
+                            className="inline-flex items-center gap-1 rounded-md border border-[var(--metric-accent)] bg-[var(--metric-soft)] px-2.5 py-1 font-mono text-[11px] font-semibold"
+                          >
+                            <span>Open Email Client</span>
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        </div>
+                      ) : (
+                        <span className="font-mono text-xs text-[var(--text-muted)]">
+                          Direct message · No intermediary gatekeepers
+                        </span>
+                      )}
+
+                      <button
+                        type="submit"
+                        className="hud-btn-primary inline-flex items-center gap-2 rounded-lg px-6 py-2.5 font-display text-sm font-semibold"
+                      >
+                        <Send className="h-4 w-4" />
+                        <span>Send Message</span>
+                      </button>
+                    </div>
                   </form>
-                )}
+                </div>
+              </div>
+            </section>
+          </div>
+        )}
+
+        {/* ==============================================================
+            PAGE 5: AI LAB & SUSTAINABILITY
+            ============================================================== */}
+        {page === 'ai-lab' && (
+          <div className="space-y-12">
+            {/* Top Editorial + Visual Blueprint Toggle */}
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-7">
+                <p className="inline-flex items-center gap-2 rounded-full border border-[var(--metric-accent)]/30 bg-[var(--metric-soft)] px-3 py-1 font-mono text-xs font-semibold text-[var(--metric-accent)] shadow-[0_0_14px_var(--glow-primary)]">
+                  <span
+                    aria-hidden="true"
+                    className="h-1.5 w-1.5 rounded-full bg-[var(--metric-accent)]"
+                  />
+                  <span>05 // AI-First &amp; Sustainable Web Engineering</span>
+                </p>
+                <h1 className="mt-2.5 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+                  Think Beyond Code: How People Will Experience the{' '}
+                  <span className="hud-accent-gradient">Future Web</span>
+                </h1>
+                <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
+                  The future web adapts dynamically to human intent—combining structured GitHub
+                  Copilot engineering, low-carbon edge performance, 3D spatial interfaces, and
+                  universal WCAG 2.2 accessibility.
+                </p>
+              </div>
+
+              <div className="lg:col-span-5">
+                <div className="mb-2.5 flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--text-muted)]">
+                    <Radar className="h-3.5 w-3.5 text-[var(--accent)]" />
+                    <span>Visual Blueprint</span>
+                  </span>
+                  <div className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-0.5 font-mono text-[11px]">
+                    <button
+                      type="button"
+                      onClick={() => setVisionShowcaseTab('beyondCode')}
+                      className={`rounded-md px-2.5 py-1 transition-all whitespace-nowrap ${
+                        visionShowcaseTab === 'beyondCode'
+                          ? 'hud-pill-active font-semibold'
+                          : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      Beyond Code
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setVisionShowcaseTab('leadershipCyber')}
+                      className={`rounded-md px-2.5 py-1 transition-all whitespace-nowrap ${
+                        visionShowcaseTab === 'leadershipCyber'
+                          ? 'bg-[var(--accent-secondary)] font-semibold text-white shadow-[0_0_12px_var(--glow-secondary)]'
+                          : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      Leadership
+                    </button>
+                  </div>
+                </div>
+
+                <div className="theme-card cyber-glow-card hud-reticle holo-sheen overflow-hidden rounded-2xl p-2.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLightboxImage({
+                        src:
+                          visionShowcaseTab === 'leadershipCyber'
+                            ? PORTFOLIO_PROFILE.bannerLeadershipCyber
+                            : PORTFOLIO_PROFILE.bannerBeyondCode,
+                        alt:
+                          visionShowcaseTab === 'leadershipCyber'
+                            ? 'Mohit Kumar Gupta — Cyber Engineering Leadership Infographic'
+                            : 'Mohit Kumar Gupta — Engineering Beyond Code Infographic',
+                        title:
+                          visionShowcaseTab === 'leadershipCyber'
+                            ? 'Engineering Leadership · Architecture & Collaboration'
+                            : 'Engineering Beyond Code · Future Blueprint',
+                      })
+                    }
+                    aria-label="Expand Visual Blueprint infographic fullscreen"
+                    className="group relative block w-full cursor-zoom-in overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[#050a18] text-left"
+                  >
+                    <img
+                      src={
+                        visionShowcaseTab === 'leadershipCyber'
+                          ? PORTFOLIO_PROFILE.bannerLeadershipCyber
+                          : PORTFOLIO_PROFILE.bannerBeyondCode
+                      }
+                      alt={
+                        visionShowcaseTab === 'leadershipCyber'
+                          ? 'Mohit Kumar Gupta — Cyber Engineering Leadership Infographic'
+                          : 'Mohit Kumar Gupta — Engineering Beyond Code Infographic'
+                      }
+                      referrerPolicy="no-referrer"
+                      className="block h-auto w-full rounded-xl object-contain transition-transform duration-300 group-hover:scale-[1.015]"
+                    />
+                    <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-md border border-cyan-400/40 bg-slate-950/80 px-2 py-1 font-mono text-[10px] font-semibold text-cyan-200 backdrop-blur-sm">
+                      <Maximize2 className="h-3 w-3" />
+                      <span>Expand</span>
+                    </span>
+                  </button>
+                </div>
               </div>
             </div>
+
+            {/* 3 Vision Pillars */}
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+              {VISION_CARDS.map((card, idx) => {
+                const Icon = getVisionIcon(card.id);
+                const iconTone =
+                  idx === 1
+                    ? 'border-[var(--metric-accent)]/30 bg-[var(--metric-soft)] text-[var(--metric-accent)]'
+                    : idx === 2
+                      ? 'border-[var(--accent-secondary)]/30 bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary)]'
+                      : 'border-[var(--accent)]/30 bg-[var(--accent-soft)] text-[var(--accent)]';
+
+                return (
+                  <div
+                    key={card.id}
+                    className="theme-card cyber-glow-card hud-reticle holo-sheen rounded-2xl p-6"
+                  >
+                    <div
+                      className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border ${iconTone}`}
+                    >
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <p className="mt-4 font-mono text-xs font-semibold text-[var(--text-muted)]">
+                      {card.subtitle}
+                    </p>
+                    <h2 className="mt-1 text-lg font-bold text-[var(--text-primary)]">
+                      {card.title}
+                    </h2>
+                    <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+                      {card.description}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+
+            <SectionDivider label="Currently Exploring vs. Production" />
+
+            <CurrentlyExploringSection onAskAiTwin={askAiTwinWithPrompt} />
+
+            <AiWorkflowStudio onAskAiTwin={askAiTwinWithPrompt} />
+
+            <ImpactSimulator />
           </div>
-        </section>
+        )}
       </main>
 
-      {/* Footer */}
-      <footer className="relative z-10 border-t border-cyan-500/20 bg-[#05050A]/90 py-8">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-5 text-center sm:flex-row sm:px-8 sm:text-left">
-          <p className="font-mono text-xs text-slate-300">
-            {PORTFOLIO_PROFILE.footerTagline}{' '}
-            <span className="text-slate-600">|</span>{' '}
-            <span className="text-[#00FF9D]">Languages: {PORTFOLIO_PROFILE.languages}</span>
-          </p>
-          <p className="font-mono text-xs text-slate-500">
-            © {new Date().getFullYear()} {PORTFOLIO_PROFILE.name}
+      {/* 4. Holographic Horizon & Clean Footer */}
+      <footer className="relative z-10 mt-12 bg-[var(--bg-surface)] pb-8 backdrop-blur-md">
+        <EnergyWave theme={theme} position="inline" className="mb-8" />
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-center sm:flex-row sm:px-8 sm:text-left">
+          <div>
+            <p className="font-display text-sm font-bold text-[var(--text-primary)]">
+              {PORTFOLIO_PROFILE.name}
+            </p>
+            <p className="mt-0.5 font-mono text-xs text-[var(--text-muted)]">
+              {PORTFOLIO_PROFILE.footerTagline}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-5 text-xs font-medium text-[var(--text-secondary)]">
+            {APP_PAGES.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => navigate(item.id)}
+                className={`transition-colors hover:text-[var(--accent)] ${
+                  page === item.id ? 'font-semibold text-[var(--accent)]' : ''
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          <p className="font-mono text-xs text-[var(--text-muted)]">
+            © {new Date().getFullYear()} Mohit Kumar Gupta
           </p>
         </div>
       </footer>
 
-      {/* Download / Copy Toast Notification */}
+      {/* 5. Toast Notification */}
       {toastMessage && (
         <div
           role="status"
-          className="fixed bottom-20 right-5 z-50 flex items-center gap-2.5 rounded-xl border border-emerald-400/50 bg-[#0f1423] px-4 py-3 font-mono text-xs text-[#00FF9D] shadow-[0_0_25px_rgba(0,255,157,0.25)]"
+          className="theme-card fixed bottom-20 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full px-4 py-2 font-mono text-xs font-semibold text-[var(--text-primary)] shadow-xl"
         >
-          <CheckCircle2 className="h-4 w-4" />
+          <CheckCircle2 className="h-4 w-4 text-[var(--metric-accent)]" />
           <span>{toastMessage}</span>
         </div>
       )}
 
-      {/* Quick Scroll-to-Top Floating HUD Button */}
-      {showScrollTop && (
-        <button
-          type="button"
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          aria-label="Scroll back to top"
-          className="fixed bottom-5 left-5 z-40 inline-flex items-center gap-1.5 rounded-full border border-cyan-400/55 bg-[#070d20]/90 px-3.5 py-2.5 font-mono text-xs font-semibold text-[#00F0FF] shadow-[0_0_22px_rgba(0,240,255,0.28)] backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-[#00F0FF] hover:bg-cyan-500/15"
-        >
-          <ArrowUp className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Top</span>
-        </button>
-      )}
-
-      {/* Floating Ask Mohit's AI Twin Chat & Role Matcher */}
+      {/* 6. Global Interactive Overlays */}
       <AiTwinChat
         isOpen={isAiTwinOpen}
         onToggle={() => setIsAiTwinOpen((prev) => !prev)}
         queuedPrompt={queuedAiPrompt}
         onPromptConsumed={() => setQueuedAiPrompt(null)}
-        onOpenCv={(edition) => openCvModal(edition)}
+        onOpenCv={openCvModal}
         onLaunch3D={() => setIs3DAircraftOpen(true)}
       />
 
-      {/* Downloadable CV Summary Modal */}
       <CvModal
         isOpen={isCvModalOpen}
         onClose={() => setIsCvModalOpen(false)}
         defaultEdition={cvEdition}
-        onTriggerDownloadToast={() =>
+        onTriggerDownloadToast={(downloadedEdition) =>
           showToast(
-            cvEdition === 'manager'
-              ? 'CV PDF downloaded: Mohit_Kumar_Gupta_Frontend_Manager_Engineering_Lead_CV.pdf'
-              : 'CV PDF downloaded: Mohit_Kumar_Gupta_Standard_Senior_Lead_Frontend_CV.pdf'
+            downloadedEdition === 'manager'
+              ? 'Downloading Mohit_Kumar_Gupta_Frontend_Manager_Engineering_Lead_CV_f57e8991.pdf...'
+              : 'Downloading Mohit_Kumar_Gupta_Standard_Senior_Lead_Frontend_CV_fbf1518f.pdf...'
           )
         }
       />
 
-      {/* Interactive Architecture Holo-Blueprint Modal */}
+      <Aircraft3DModal
+        isOpen={is3DAircraftOpen}
+        onClose={() => setIs3DAircraftOpen(false)}
+      />
+
       <CaseStudyBlueprintModal
         study={activeBlueprintStudy}
         onClose={() => setActiveBlueprintStudy(null)}
@@ -1319,11 +1547,46 @@ export function App() {
         onAskAiTwin={askAiTwinWithPrompt}
       />
 
-      {/* Interactive 3D Three.js KLM Aircraft Preview Modal */}
-      <Aircraft3DModal
-        isOpen={is3DAircraftOpen}
-        onClose={() => setIs3DAircraftOpen(false)}
-      />
+      {/* Fullscreen Infographic Lightbox Viewer */}
+      {lightboxImage && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightboxImage.title}
+          onClick={() => setLightboxImage(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 p-4 backdrop-blur-md sm:p-8"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="hud-reticle relative flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-cyan-400/40 bg-[#050a18] shadow-2xl"
+          >
+            <div className="flex items-center justify-between gap-4 border-b border-cyan-500/20 bg-slate-950/90 px-4 py-3 sm:px-6">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Radar className="h-4 w-4 shrink-0 text-cyan-400" />
+                <p className="truncate font-mono text-xs font-semibold text-slate-100 sm:text-sm">
+                  {lightboxImage.title}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLightboxImage(null)}
+                aria-label="Close fullscreen infographic viewer"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-slate-200 transition-colors hover:border-cyan-400 hover:text-cyan-300"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex items-center justify-center overflow-auto bg-[#050a18] p-3 sm:p-5">
+              <img
+                src={lightboxImage.src}
+                alt={lightboxImage.alt}
+                referrerPolicy="no-referrer"
+                className="mx-auto block h-auto max-h-[82vh] w-auto max-w-full rounded-xl object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

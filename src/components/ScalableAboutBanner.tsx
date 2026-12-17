@@ -1,252 +1,192 @@
 import React from 'react';
 import {
+  ArrowRight,
+  BarChart3,
   CheckSquare,
   Cpu,
-  Handshake,
+  Globe,
   Landmark,
   Rocket,
   ShieldCheck,
-  Star,
   Users,
 } from 'lucide-react';
 import {
   BANNER_TECH_RIBBON,
-  CORE_PILLARS,
+  CORE_CAPABILITY_PANELS,
+  PORTFOLIO_PROFILE,
   type TechCategory,
 } from '../data/portfolioData';
+import { useThemeRoute, type ThemeMode } from '../context/ThemeContext';
 
 interface ScalableAboutBannerProps {
   onSelectTechCategory: (category: TechCategory) => void;
+  onContactClick?: () => void;
 }
 
-const getPillarStyle = (id: string) => {
-  switch (id) {
-    case 'architecture':
+const getTechBadgeColor = (label: string) => {
+  switch (label) {
+    case 'Angular':
+      return 'border-rose-400/50 bg-rose-500/12 text-rose-600 dark:text-rose-300';
+    case 'React':
+      return 'border-sky-400/50 bg-sky-500/12 text-sky-600 dark:text-sky-300';
+    case 'Vue.js':
+      return 'border-emerald-400/50 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300';
+    case 'Nx Monorepos':
+      return 'border-indigo-400/50 bg-indigo-500/12 text-indigo-700 dark:text-indigo-200';
+    case 'TypeScript':
+      return 'border-blue-500/50 bg-blue-500/12 text-blue-700 dark:text-sky-300';
+    case 'RxJS':
+      return 'border-fuchsia-400/50 bg-fuchsia-500/12 text-fuchsia-700 dark:text-fuchsia-300';
+    case 'Signals':
+      return 'border-violet-500/50 bg-violet-500/12 text-violet-700 dark:text-violet-300';
+    case 'Ionic':
+      return 'border-cyan-500/50 bg-cyan-500/12 text-cyan-700 dark:text-cyan-300';
+    case 'Playwright':
+      return 'border-amber-500/50 bg-amber-500/12 text-amber-700 dark:text-amber-300';
+    case 'Cypress':
+      return 'border-teal-500/50 bg-teal-500/12 text-teal-700 dark:text-teal-300';
+    case 'GitHub Copilot':
+      return 'border-violet-500/50 bg-violet-500/12 text-violet-700 dark:text-purple-300';
+    default:
+      return 'border-sky-500/50 bg-sky-500/12 text-sky-700 dark:text-cyan-300';
+  }
+};
+
+const getPillarAccent = (accent: 'cyan' | 'purple' | 'emerald') => {
+  switch (accent) {
+    case 'purple':
       return {
-        borderGrad: 'from-[#B026FF] via-[#6366F1] to-[#00F0FF]',
-        glowShadow:
-          'shadow-[0_0_26px_rgba(176,38,255,0.28)] hover:shadow-[0_0_38px_rgba(176,38,255,0.5)]',
-        iconBox: 'border-purple-400/50 bg-purple-500/15 text-[#c084fc]',
-        checkColor: 'text-sky-400',
-        ambientRadial:
-          'bg-[radial-gradient(circle_at_50%_100%,rgba(99,102,241,0.28),transparent_68%)]',
+        topLine: 'from-indigo-500 via-violet-500 to-cyan-500',
+        iconBox:
+          'border-indigo-400/45 bg-indigo-500/12 text-indigo-700 dark:text-indigo-300',
+        checkColor: 'text-indigo-600 dark:text-indigo-300',
       };
-    case 'ai':
+    case 'emerald':
       return {
-        borderGrad: 'from-[#00F0FF] via-cyan-300 to-[#3B82F6]',
-        glowShadow:
-          'shadow-[0_0_26px_rgba(0,240,255,0.28)] hover:shadow-[0_0_38px_rgba(0,240,255,0.5)]',
-        iconBox: 'border-cyan-400/50 bg-cyan-500/15 text-[#00F0FF]',
-        checkColor: 'text-[#00F0FF]',
-        ambientRadial:
-          'bg-[radial-gradient(circle_at_50%_100%,rgba(0,240,255,0.28),transparent_68%)]',
-      };
-    case 'quality':
-      return {
-        borderGrad: 'from-[#00FF9D] via-teal-400 to-[#00F0FF]',
-        glowShadow:
-          'shadow-[0_0_26px_rgba(0,255,157,0.26)] hover:shadow-[0_0_38px_rgba(0,255,157,0.48)]',
-        iconBox: 'border-emerald-400/50 bg-emerald-500/15 text-[#00FF9D]',
-        checkColor: 'text-[#00FF9D]',
-        ambientRadial:
-          'bg-[radial-gradient(circle_at_50%_100%,rgba(0,255,157,0.28),transparent_68%)]',
+        topLine: 'from-emerald-500 via-teal-400 to-cyan-500',
+        iconBox:
+          'border-emerald-400/45 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
+        checkColor: 'text-emerald-600 dark:text-emerald-300',
       };
     default:
       return {
-        borderGrad: 'from-[#B026FF] via-fuchsia-500 to-indigo-400',
-        glowShadow:
-          'shadow-[0_0_26px_rgba(176,38,255,0.28)] hover:shadow-[0_0_38px_rgba(176,38,255,0.5)]',
-        iconBox: 'border-fuchsia-400/50 bg-purple-500/15 text-purple-300',
-        checkColor: 'text-sky-400',
-        ambientRadial:
-          'bg-[radial-gradient(circle_at_50%_100%,rgba(176,38,255,0.3),transparent_68%)]',
+        topLine: 'from-cyan-500 via-sky-400 to-indigo-500',
+        iconBox: 'border-cyan-400/45 bg-cyan-500/12 text-cyan-700 dark:text-cyan-300',
+        checkColor: 'text-cyan-600 dark:text-cyan-300',
       };
   }
 };
 
-const PillarVisualGraphic: React.FC<{ id: string }> = ({ id }) => {
-  if (id === 'architecture') {
+const PillarVisualGraphic: React.FC<{ id: string; theme: ThemeMode }> = ({ id, theme }) => {
+  const isLight = theme === 'light';
+  const isCyber = theme === 'cyber';
+  const primaryHex = isLight ? '#0891B2' : isCyber ? '#00E5FF' : '#00CFFF';
+  const secondaryHex = isLight ? '#6366F1' : isCyber ? '#EC37FF' : '#818CF8';
+  if (id === 'scalable-architecture') {
     return (
-      <svg
-        viewBox="0 0 220 90"
-        aria-hidden="true"
-        className="mt-4 h-20 w-full overflow-visible"
-      >
-        <defs>
-          <linearGradient id="arch-top" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#00F0FF" stopOpacity="0.95" />
-            <stop offset="100%" stopColor="#6366F1" stopOpacity="0.9" />
-          </linearGradient>
-          <linearGradient id="arch-side" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#4F46E5" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="#1E1B4B" stopOpacity="0.95" />
-          </linearGradient>
-        </defs>
-        {/* Glowing platform halo */}
-        <ellipse cx="110" cy="76" rx="74" ry="9" fill="rgba(0,240,255,0.18)" />
-        {/* Bottom isometric layer */}
+      <svg viewBox="0 0 220 76" aria-hidden="true" className="mt-4 h-14 w-full overflow-visible">
+        <ellipse
+          cx="110"
+          cy="64"
+          rx="66"
+          ry="7"
+          fill={
+            isLight
+              ? 'rgba(8,145,178,0.14)'
+              : isCyber
+                ? 'rgba(236,55,255,0.22)'
+                : 'rgba(0,207,255,0.2)'
+          }
+        />
         <g className="animate-float-slow">
           <polygon
-            points="110,48 164,64 110,80 56,64"
-            fill="url(#arch-side)"
-            stroke="#00F0FF"
+            points="110,40 158,54 110,68 62,54"
+            fill={isLight ? '#DBEAFE' : '#14243D'}
+            stroke={primaryHex}
+            strokeWidth="1.2"
+          />
+          <polygon
+            points="110,22 142,32 110,42 78,32"
+            fill={isLight ? '#93C5FD' : primaryHex}
+            stroke={isLight ? '#0891B2' : '#A5F3FC'}
             strokeWidth="1.1"
-            strokeOpacity="0.7"
-          />
-          {/* Middle isometric block */}
-          <polygon
-            points="110,28 148,40 110,52 72,40"
-            fill="url(#arch-top)"
-            stroke="#A5F3FC"
-            strokeWidth="1.2"
           />
           <polygon
-            points="72,40 110,52 110,63 72,51"
-            fill="#312E81"
-            stroke="#6366F1"
-            strokeWidth="0.9"
-          />
-          <polygon
-            points="148,40 110,52 110,63 148,51"
-            fill="#1E1B4B"
-            stroke="#00F0FF"
-            strokeWidth="0.9"
-          />
-          {/* Top floating cube */}
-          <polygon
-            points="110,8 134,16 110,24 86,16"
-            fill="#00F0FF"
-            stroke="#E0F2FE"
-            strokeWidth="1.2"
-          />
-          <polygon
-            points="86,16 110,24 110,34 86,26"
-            fill="#0284C7"
-            stroke="#38BDF8"
-            strokeWidth="0.9"
-          />
-          <polygon
-            points="134,16 110,24 110,34 134,26"
-            fill="#4338CA"
-            stroke="#A855F7"
-            strokeWidth="0.9"
+            points="110,6 130,13 110,20 90,13"
+            fill={secondaryHex}
+            stroke={isLight ? '#E0E7FF' : '#E0F2FE'}
+            strokeWidth="1.1"
           />
         </g>
-        {/* Data nodes */}
-        <circle cx="48" cy="48" r="2.5" fill="#00F0FF" className="animate-pulse" />
-        <circle cx="172" cy="44" r="2.5" fill="#B026FF" className="animate-pulse" />
       </svg>
     );
   }
 
-  if (id === 'ai') {
+  if (id === 'ai-driven') {
     return (
-      <svg
-        viewBox="0 0 220 90"
-        aria-hidden="true"
-        className="mt-4 h-20 w-full overflow-visible"
-      >
-        {/* Energy circuit lines */}
+      <svg viewBox="0 0 220 76" aria-hidden="true" className="mt-4 h-14 w-full overflow-visible">
         <path
-          d="M15 72 H55 L70 58 M205 72 H165 L150 58"
+          d="M18 62 H56 L70 50 M202 62 H164 L150 50"
           fill="none"
-          stroke="#00F0FF"
-          strokeOpacity="0.45"
+          stroke={primaryHex}
+          strokeOpacity="0.48"
           strokeWidth="1.3"
         />
-        <ellipse cx="110" cy="76" rx="76" ry="8" fill="rgba(0,240,255,0.22)" />
-        {/* Floating Cyber Laptop */}
         <g className="animate-float-slow">
-          {/* Screen */}
           <rect
             x="68"
-            y="14"
+            y="10"
             width="84"
-            height="48"
+            height="42"
             rx="5"
-            fill="#06122B"
-            stroke="#00F0FF"
-            strokeWidth="1.6"
-          />
-          <rect
-            x="73"
-            y="19"
-            width="74"
-            height="38"
-            rx="3"
-            fill="rgba(0,240,255,0.12)"
+            fill={isLight ? '#0F172A' : '#07111F'}
+            stroke={primaryHex}
+            strokeWidth="1.4"
           />
           <text
             x="110"
-            y="43"
+            y="36"
             textAnchor="middle"
-            fill="#00F0FF"
-            fontSize="16"
+            fill={isLight ? '#38BDF8' : isCyber ? '#EC37FF' : '#00E5FF'}
+            fontSize="14"
             fontFamily="monospace"
             fontWeight="bold"
           >
             &lt;/&gt;
           </text>
-          {/* Keyboard base */}
           <polygon
-            points="64,63 156,63 168,74 52,74"
-            fill="#0B1F44"
-            stroke="#38BDF8"
-            strokeWidth="1.3"
+            points="62,54 158,54 168,64 52,64"
+            fill={isLight ? '#CBD5E1' : '#14243D'}
+            stroke={isLight ? '#64748B' : secondaryHex}
+            strokeWidth="1.1"
           />
-          <line x1="92" y1="69" x2="128" y2="69" stroke="#00F0FF" strokeWidth="1.6" />
         </g>
-        <circle cx="44" cy="28" r="2.5" fill="#00F0FF" className="animate-pulse" />
-        <circle cx="176" cy="24" r="2.5" fill="#60A5FA" className="animate-pulse" />
       </svg>
     );
   }
 
-  if (id === 'quality') {
+  if (id === 'quality-a11y') {
     return (
-      <svg
-        viewBox="0 0 220 90"
-        aria-hidden="true"
-        className="mt-4 h-20 w-full overflow-visible"
-      >
-        {/* Emerald wave lines */}
+      <svg viewBox="0 0 220 76" aria-hidden="true" className="mt-4 h-14 w-full overflow-visible">
         <path
-          d="M12 52 Q65 32 110 52 T208 52"
+          d="M16 44 Q65 26 110 44 T204 44"
           fill="none"
-          stroke="#00FF9D"
-          strokeOpacity="0.35"
+          stroke="#059669"
+          strokeOpacity="0.38"
           strokeWidth="1.5"
         />
-        <path
-          d="M12 62 Q65 78 110 58 T208 62"
-          fill="none"
-          stroke="#00F0FF"
-          strokeOpacity="0.3"
-          strokeWidth="1.3"
-        />
-        {/* Pulsing sonar rings */}
-        <circle
-          cx="110"
-          cy="45"
-          r="26"
-          fill="none"
-          stroke="#00FF9D"
-          strokeWidth="1.5"
-          className="animate-cyber-ring"
-        />
-        {/* Glowing Emerald Shield */}
         <g className="animate-float-slow">
           <path
-            d="M110 14 L138 24 V44 C138 60 125 71 110 78 C95 71 82 60 82 44 V24 Z"
-            fill="rgba(0,255,157,0.16)"
-            stroke="#00FF9D"
-            strokeWidth="2"
+            d="M110 10 L134 19 V37 C134 51 123 61 110 67 C97 61 86 51 86 37 V19 Z"
+            fill={isLight ? 'rgba(5,150,105,0.14)' : 'rgba(52,211,153,0.16)'}
+            stroke={isLight ? '#059669' : '#34D399'}
+            strokeWidth="1.8"
           />
           <path
-            d="M98 45 L106 53 L123 36"
+            d="M99 38 L106 45 L121 30"
             fill="none"
-            stroke="#A7F3D0"
-            strokeWidth="3"
+            stroke={isLight ? '#047857' : '#A7F3D0'}
+            strokeWidth="2.6"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -255,40 +195,69 @@ const PillarVisualGraphic: React.FC<{ id: string }> = ({ id }) => {
     );
   }
 
+  if (id === 'leadership') {
+    return (
+      <svg viewBox="0 0 220 76" aria-hidden="true" className="mt-4 h-14 w-full overflow-visible">
+        <defs>
+          <radialGradient id="cap-horizon" cx="50%" cy="62%" r="48%">
+            <stop offset="0%" stopColor={secondaryHex} stopOpacity={isLight ? '0.35' : '0.68'} />
+            <stop offset="100%" stopColor="transparent" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <circle cx="110" cy="40" r="34" fill="url(#cap-horizon)" />
+        <polygon
+          points="24,70 84,42 110,48 144,40 196,70"
+          fill={isLight ? '#CBD5E1' : '#0B1830'}
+        />
+        <polygon
+          points="60,70 110,38 160,70"
+          fill={isLight ? '#64748B' : '#14243D'}
+          stroke={secondaryHex}
+          strokeOpacity="0.65"
+          strokeWidth="1"
+        />
+        <g fill={isLight ? '#0F172A' : '#E0E7FF'}>
+          <circle cx="88" cy="37" r="2.4" />
+          <rect x="86" y="40" width="4" height="9" rx="1.4" />
+          <circle cx="110" cy="31" r="2.8" />
+          <rect x="107.6" y="35" width="4.8" height="12" rx="1.5" />
+          <circle cx="132" cy="37" r="2.4" />
+          <rect x="130" y="40" width="4" height="9" rx="1.4" />
+        </g>
+      </svg>
+    );
+  }
+
   return (
-    <svg
-      viewBox="0 0 220 90"
-      aria-hidden="true"
-      className="mt-4 h-20 w-full overflow-visible"
-    >
-      <defs>
-        <radialGradient id="summit-sun" cx="50%" cy="62%" r="48%">
-          <stop offset="0%" stopColor="#FBBF24" stopOpacity="0.85" />
-          <stop offset="45%" stopColor="#EC4899" stopOpacity="0.45" />
-          <stop offset="100%" stopColor="#3B0764" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      {/* Glowing Sunrise Aura */}
-      <circle cx="110" cy="48" r="42" fill="url(#summit-sun)" className="animate-pulse" />
-      {/* Twinkling Horizon Stars */}
-      <circle cx="38" cy="20" r="1.5" fill="#FDE68A" className="animate-pulse" />
-      <circle cx="182" cy="18" r="1.8" fill="#E879F9" className="animate-pulse" />
-      <circle cx="154" cy="12" r="1.2" fill="#00F0FF" />
-      {/* Mountain Summit Silhouette */}
-      <polygon points="16,84 82,48 114,54 148,46 204,84" fill="#13092D" />
-      <polygon points="56,84 110,48 164,84" fill="#1E1042" stroke="#B026FF" strokeOpacity="0.45" strokeWidth="1" />
-      {/* Team Figures on Summit */}
-      <g fill="#090418" stroke="#E879F9" strokeOpacity="0.55" strokeWidth="0.6">
-        <circle cx="80" cy="44" r="2.6" />
-        <rect x="78" y="47" width="4" height="10" rx="1.5" />
-        <circle cx="94" cy="41" r="2.8" />
-        <rect x="92" y="44" width="4.2" height="12" rx="1.5" />
-        <circle cx="110" cy="39" r="3.1" />
-        <rect x="107.6" y="43" width="4.8" height="13" rx="1.6" />
-        <circle cx="126" cy="41" r="2.8" />
-        <rect x="124" y="44" width="4.2" height="12" rx="1.5" />
-        <circle cx="140" cy="44" r="2.6" />
-        <rect x="138" y="47" width="4" height="10" rx="1.5" />
+    <svg viewBox="0 0 220 76" aria-hidden="true" className="mt-4 h-14 w-full overflow-visible">
+      <path
+        d="M28 58 L70 42 L110 48 L152 24 L194 14"
+        fill="none"
+        stroke={primaryHex}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {[
+        [28, 58],
+        [70, 42],
+        [110, 48],
+        [152, 24],
+        [194, 14],
+      ].map(([cx, cy], idx) => (
+        <circle
+          key={idx}
+          cx={cx}
+          cy={cy}
+          r="3.2"
+          fill={idx % 2 === 0 ? primaryHex : secondaryHex}
+        />
+      ))}
+      <g fill={isLight ? 'rgba(8,145,178,0.2)' : 'rgba(0,207,255,0.22)'}>
+        <rect x="44" y="52" width="12" height="16" rx="2" />
+        <rect x="84" y="44" width="12" height="24" rx="2" />
+        <rect x="124" y="36" width="12" height="32" rx="2" />
+        <rect x="164" y="24" width="12" height="44" rx="2" />
       </g>
     </svg>
   );
@@ -296,209 +265,171 @@ const PillarVisualGraphic: React.FC<{ id: string }> = ({ id }) => {
 
 export const ScalableAboutBanner: React.FC<ScalableAboutBannerProps> = ({
   onSelectTechCategory,
+  onContactClick,
 }) => {
+  const { theme, navigate } = useThemeRoute();
+
   const getHeaderIcon = (id: string) => {
     switch (id) {
-      case 'architecture':
+      case 'scalable-architecture':
         return Rocket;
-      case 'ai':
+      case 'ai-driven':
         return Cpu;
-      case 'quality':
+      case 'quality-a11y':
         return ShieldCheck;
-      default:
+      case 'leadership':
         return Users;
+      default:
+        return BarChart3;
     }
   };
 
   return (
-    <div className="neon-border-flow hud-reticle relative rounded-3xl bg-gradient-to-r from-[#00F0FF]/80 via-[#B026FF]/75 to-[#00FF9D]/75 p-[1.5px] shadow-[0_0_46px_rgba(0,240,255,0.2)]">
-      <div className="relative overflow-hidden rounded-[23px] bg-[#050816]/95 px-4 py-8 backdrop-blur-xl sm:px-7 sm:py-10">
-        {/* Subtle Animated Horizontal Laser Sweep */}
-        <div
-          aria-hidden="true"
-          className="cyber-scan-horizontal pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-[#00F0FF]/10 to-transparent"
-        />
-
-        {/* Ambient Corner Glows matching Scalable Digital Innovation Banner */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(0,240,255,0.2),transparent_70%)] blur-2xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(176,38,255,0.22),transparent_70%)] blur-2xl"
-        />
-
-        {/* 1. Labeled "TECH STACK & EXPERTISE" Chamfered Neon Bar */}
-        <div className="relative">
-          <div className="absolute -top-3.5 left-1/2 z-20 -translate-x-1/2 rounded-full border border-[#00F0FF]/85 bg-[#081229] px-3.5 py-0.5 sm:px-5 sm:py-1 font-mono text-[10px] sm:text-[11px] font-bold tracking-[0.16em] sm:tracking-[0.22em] text-[#00F0FF] shadow-[0_0_22px_rgba(0,240,255,0.45)] whitespace-nowrap">
-            TECH STACK &amp; EXPERTISE
+    <div className="theme-card cyber-glow-card hud-reticle rounded-2xl p-5 sm:p-7">
+      {/* 1. Interactive Tech Stack Ribbon */}
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
+          <div>
+            <p className="font-mono text-xs font-semibold text-[var(--accent)]">
+              Core Engineering Capabilities &amp; Stack
+            </p>
+            <h2 className="mt-1 text-xl font-bold text-[var(--text-primary)] sm:text-2xl">
+              Five Pillars of Enterprise Architecture
+            </h2>
           </div>
-
-          <div className="neon-border-flow rounded-2xl bg-gradient-to-r from-[#00F0FF]/85 via-sky-400/75 to-[#B026FF]/85 p-[1.5px] shadow-[0_0_30px_rgba(0,240,255,0.22)]">
-            <div className="hud-chamfer-bar flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 bg-[#070d21]/95 px-2.5 pt-5 pb-3.5 sm:px-6 sm:pt-6 sm:pb-4 backdrop-blur-md sm:justify-between">
-              {BANNER_TECH_RIBBON.map((item) => (
-                <button
-                  key={item.label}
-                  type="button"
-                  onClick={() => onSelectTechCategory(item.category)}
-                  title={`Explore ${item.label} in Tech Stack Matrix`}
-                  className="group flex flex-col items-center gap-1.5 rounded-xl px-2 py-1.5 transition-all duration-200 hover:-translate-y-1 hover:bg-cyan-500/12"
-                >
-                  <span
-                    className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border font-mono text-xs font-bold shadow-[0_0_12px_rgba(0,240,255,0.18)] transition-transform duration-200 group-hover:scale-110 ${item.badgeClass}`}
-                  >
-                    {item.short}
-                  </span>
-                  <span className="font-mono text-[10px] font-medium text-slate-200 transition-colors group-hover:text-[#00F0FF] whitespace-nowrap">
-                    {item.label}
-                  </span>
-                </button>
-              ))}
-
-              <button
-                type="button"
-                onClick={() => onSelectTechCategory('All')}
-                aria-label="Explore all 22 technologies in Tech Stack Matrix"
-                className="flex h-12 items-center justify-center rounded-xl px-2.5 font-mono text-lg font-bold tracking-widest text-[#00F0FF] transition-transform hover:scale-110 hover:text-white"
-              >
-                •••
-              </button>
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={() => onSelectTechCategory('All')}
+            className="inline-flex items-center gap-1 font-mono text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--accent)] whitespace-nowrap"
+          >
+            <span>Explore Technology Universe</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
         </div>
 
-        {/* 2. 4 Glowing Cyber-Border Pillar Cards with Animated Bottom Illustrations */}
-        <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {CORE_PILLARS.map((pillar) => {
-            const Icon = getHeaderIcon(pillar.id);
-            const style = getPillarStyle(pillar.id);
-            return (
-              <div
-                key={pillar.id}
-                className={`neon-border-flow group rounded-2xl bg-gradient-to-br ${style.borderGrad} p-[1.5px] transition-all duration-300 hover:-translate-y-1.5 ${style.glowShadow}`}
+        <div className="flex flex-wrap items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/90 px-3 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] sm:justify-between sm:px-5">
+          {BANNER_TECH_RIBBON.map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              onClick={() => onSelectTechCategory(item.category)}
+              title={`Filter ${item.label} in Technology Universe`}
+              className="group flex flex-col items-center gap-1.5 rounded-lg border border-transparent px-2 py-1.5 transition-all duration-150 hover:-translate-y-0.5 hover:border-[var(--border-subtle)] hover:bg-[var(--bg-surface)]"
+            >
+              <span
+                className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border font-mono text-[11px] font-bold shadow-[0_0_12px_rgba(0,0,0,0.06)] transition-transform group-hover:scale-105 ${getTechBadgeColor(item.label)}`}
               >
-                <div className="holo-sheen relative flex h-full flex-col justify-between overflow-hidden rounded-[15px] bg-[#070d20]/95 p-5">
-                  {/* Card bottom radial neon aura */}
-                  <div
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute inset-0 ${style.ambientRadial}`}
-                  />
+                {item.short}
+              </span>
+              <span className="font-mono text-[10px] font-medium text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] whitespace-nowrap">
+                {item.label}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
 
-                  <div className="relative z-10">
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${style.iconBox}`}
-                      >
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <h3 className="font-display text-base font-bold leading-snug text-white">
-                        {pillar.title}
+      {/* 2. Five Distinctive Core Engineering Capability Panels */}
+      <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        {CORE_CAPABILITY_PANELS.map((panel) => {
+          const Icon = getHeaderIcon(panel.id);
+          const style = getPillarAccent(panel.accent);
+          return (
+            <div
+              key={panel.id}
+              className="holo-sheen hud-reticle cyber-glow-card flex flex-col justify-between overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] transition-all hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
+            >
+              <div className={`h-1 w-full bg-gradient-to-r ${style.topLine}`} />
+              <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
+                <div>
+                  <div className="flex items-center gap-2.5">
+                    <div
+                      className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${style.iconBox}`}
+                    >
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="font-mono text-[10px] font-semibold text-[var(--text-muted)]">
+                        Capability {panel.code}
+                      </p>
+                      <h3 className="font-display text-sm font-bold leading-snug text-[var(--text-primary)]">
+                        {panel.title}
                       </h3>
                     </div>
-
-                    <ul className="mt-4 space-y-2 text-xs leading-relaxed text-slate-200">
-                      {pillar.bullets.map((bullet) => (
-                        <li key={bullet} className="flex items-start gap-2">
-                          <CheckSquare
-                            className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${style.checkColor}`}
-                          />
-                          <span>{bullet}</span>
-                        </li>
-                      ))}
-                    </ul>
                   </div>
 
-                  <div className="relative z-10">
-                    <PillarVisualGraphic id={pillar.id} />
-                  </div>
+                  <p className="mt-3 text-xs leading-relaxed text-[var(--text-muted)]">
+                    {panel.description}
+                  </p>
+
+                  <ul className="mt-3.5 space-y-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                    {panel.bullets.map((bullet) => (
+                      <li key={bullet} className="flex items-start gap-2">
+                        <CheckSquare className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${style.checkColor}`} />
+                        <span>{bullet}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              </div>
-            );
-          })}
-        </div>
 
-        {/* 3. Bottom Chamfered Neon Command Strip */}
-        <div className="mt-7 neon-border-flow rounded-2xl bg-gradient-to-r from-[#00F0FF]/85 via-[#B026FF]/75 to-[#00FF9D]/80 p-[1.5px] shadow-[0_0_32px_rgba(0,240,255,0.22)]">
-          <div className="hud-chamfer-bar grid grid-cols-1 items-center gap-4 bg-[#070d20]/95 px-5 py-4 backdrop-blur-md md:grid-cols-2 xl:grid-cols-4">
-            {/* 15+ Years Wreath */}
-            <div className="flex items-center gap-3.5">
-              <div className="relative flex h-14 w-14 shrink-0 items-center justify-center">
-                <svg
-                  viewBox="0 0 64 64"
-                  aria-hidden="true"
-                  className="h-14 w-14 text-amber-300 drop-shadow-[0_0_10px_rgba(251,191,36,0.45)]"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                >
-                  <path d="M18 48 C10 38, 10 22, 20 14" strokeLinecap="round" />
-                  <path d="M46 48 C54 38, 54 22, 44 14" strokeLinecap="round" />
-                  <path d="M14 34 L9 31 M15 24 L11 20 M50 34 L55 31 M49 24 L53 20" strokeLinecap="round" />
-                </svg>
-                <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-                  <span className="font-display text-sm font-bold text-amber-300">15+</span>
-                  <span className="font-mono text-[8px] font-semibold text-amber-200">Years</span>
-                </div>
-              </div>
-              <div>
-                <p className="font-display text-sm font-bold text-white">Professional</p>
-                <p className="font-display text-sm font-bold text-slate-200">Experience</p>
+                <PillarVisualGraphic id={panel.id} theme={theme} />
               </div>
             </div>
+          );
+        })}
+      </div>
 
-            {/* Domains */}
-            <div className="flex items-center gap-3 xl:border-l xl:border-cyan-500/25 xl:pl-5">
-              <div className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-cyan-400/50 bg-cyan-500/15 text-[#00F0FF] shadow-[0_0_14px_rgba(0,240,255,0.25)]">
-                <Landmark className="h-5 w-5" />
-              </div>
-              <div className="min-w-0">
-                <p className="font-display text-sm font-bold text-[#00F0FF]">Domains</p>
-                <p className="text-xs leading-snug text-slate-200">
-                  Banking • Aviation • Media • Hospitality • Education • Credit
-                </p>
-              </div>
-            </div>
-
-            {/* Key Clients */}
-            <div className="flex items-center gap-3 xl:border-l xl:border-cyan-500/25 xl:pl-5">
-              <div className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-cyan-400/50 bg-cyan-500/15 text-[#00F0FF] shadow-[0_0_14px_rgba(0,240,255,0.25)]">
-                <Handshake className="h-5 w-5" />
-              </div>
-              <div className="min-w-0">
-                <p className="font-display text-sm font-bold text-[#00F0FF]">Key Clients</p>
-                <p className="text-xs leading-snug text-slate-200">
-                  ABN AMRO (ICS) • Rabobank • KLM
-                </p>
-              </div>
-            </div>
-
-            {/* Glowing Pill CTA */}
-            <div className="flex xl:justify-end">
-              <a
-                href="#contact"
-                className="neon-border-flow inline-flex w-full items-center justify-center gap-2 rounded-full border border-purple-300/50 bg-gradient-to-r from-[#7C3AED] via-[#B026FF] to-[#4F46E5] px-4 py-2.5 sm:px-5 sm:py-3 font-display text-xs font-bold text-white shadow-[0_0_26px_rgba(176,38,255,0.5)] transition-transform hover:scale-[1.03] xl:w-auto text-center sm:whitespace-nowrap"
-              >
-                <Star className="h-4 w-4 fill-white text-white shrink-0" />
-                <span>Let&apos;s Build What&apos;s Next Together</span>
-              </a>
-            </div>
+      {/* 3. Domain Footprint & Collaboration Strip (No Client Identities) */}
+      <div className="mt-6 grid grid-cols-1 items-center gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-5 py-4 md:grid-cols-2 xl:grid-cols-4">
+        <div className="flex items-center gap-3">
+          <div className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--accent-soft)] font-display text-sm font-bold text-[var(--accent)] tabular-nums">
+            15+
+          </div>
+          <div>
+            <p className="font-display text-sm font-bold text-[var(--text-primary)]">
+              Years Enterprise Tech
+            </p>
+            <p className="text-xs text-[var(--text-muted)]">Architecture &amp; Leadership</p>
           </div>
         </div>
 
-        {/* 4. Motto & Glowing Horizon Line */}
-        <div className="mt-7 flex flex-col items-center gap-3 text-center">
-          <p className="font-mono text-xs font-semibold tracking-[0.26em] text-slate-200 sm:text-sm">
-            INNOVATION &nbsp;•&nbsp; COLLABORATION &nbsp;•&nbsp; SUSTAINABLE IMPACT
-          </p>
-          <div className="h-[2px] w-full max-w-3xl bg-gradient-to-r from-transparent via-[#00F0FF] to-transparent shadow-[0_0_18px_rgba(0,240,255,0.75)]" />
-          <div className="inline-flex flex-wrap items-center justify-center gap-2.5 font-display text-xs font-semibold tracking-wide sm:text-sm">
-            <span className="text-white">Think Beyond Code</span>
-            <span className="text-[#00F0FF]">•</span>
-            <span className="text-cyan-300">Build Better Together</span>
-            <span className="text-[#B026FF]">•</span>
-            <span className="text-purple-300">Embrace Innovation</span>
+        <div className="flex items-center gap-3 xl:border-l xl:border-[var(--border-subtle)] xl:pl-5">
+          <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--accent-soft)] text-[var(--accent)]">
+            <Landmark className="h-5 w-5" />
           </div>
+          <div className="min-w-0">
+            <p className="font-display text-sm font-bold text-[var(--text-primary)]">Core Sectors</p>
+            <p className="text-xs leading-snug text-[var(--text-secondary)]">
+              Digital Banking · Aviation · Education · CoE
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3 xl:border-l xl:border-[var(--border-subtle)] xl:pl-5">
+          <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary)]">
+            <Globe className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <p className="font-display text-sm font-bold text-[var(--text-primary)]">
+              Additional Domains
+            </p>
+            <p className="text-xs leading-snug text-[var(--text-secondary)]">
+              {PORTFOLIO_PROFILE.otherIndustries}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex xl:justify-end">
+          <button
+            type="button"
+            onClick={() =>
+              onContactClick ? onContactClick() : navigate('journey', 'contact')
+            }
+            className="hud-btn-primary inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 font-display text-xs font-semibold xl:w-auto whitespace-nowrap"
+          >
+            <span>Let&apos;s Connect</span>
+            <ArrowRight className="h-4 w-4 shrink-0" />
+          </button>
         </div>
       </div>
     </div>
