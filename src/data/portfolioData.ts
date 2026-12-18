@@ -91,6 +91,9 @@ export const PORTFOLIO_PROFILE = {
   cvPdfPath: '/assets/cv/Mohit_Kumar_Gupta_Standard_Senior_Lead_Frontend_CV_fbf1518f.pdf',
   cvManagerPdfPath:
     '/assets/cv/Mohit_Kumar_Gupta_Frontend_Manager_Engineering_Lead_CV_f57e8991.pdf',
+  cvInfographicPath: '/assets/cv/Mohit_Kumar_Gupta_Infographic_Resume.png',
+  cvLeadershipInfographicPath: '/assets/cv/Mohit_Kumar_Gupta_Leadership_Infographic_Resume.png',
+  cvCareerJourneyInfographicPath: '/assets/cv/Mohit_Kumar_Gupta_Career_Journey_Infographic.png',
   // Client-free local architectural infographic banners
   bannerBuildingNext: '/assets/aistudio/Mohit_Kumar_Gupta__Building_What_s_Next-3_f19fb438.png',
   bannerLeadershipCyber: '/assets/aistudio/Neon-Cyber_Engineering_Leadership_Banner-2_8382ae64.png',

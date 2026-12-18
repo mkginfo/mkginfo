@@ -493,3 +493,19 @@
     display: none;
   }
 }
+
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+  }
+  .print-hide {
+    display: none !important;
+  }
+  .print-clean {
+    border: 1px solid #CBD5E1 !important;
+    box-shadow: none !important;
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+  }
+}

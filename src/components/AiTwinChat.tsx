@@ -31,7 +31,10 @@ interface AiTwinChatProps {
   onToggle: () => void;
   queuedPrompt?: string | null;
   onPromptConsumed?: () => void;
-  onOpenCv: (edition?: 'standard' | 'manager') => void;
+  onOpenCv: (
+    edition?: 'standard' | 'manager' | 'infographic',
+    tab?: 'pdf' | 'infographic' | 'interactive'
+  ) => void;
   onLaunch3D: () => void;
 }
 
@@ -111,8 +114,13 @@ export const AiTwinChat: React.FC<AiTwinChatProps> = ({
 
   const handleActionClick = (action: AiTwinAction) => {
     if (action.actionType === 'cv') {
-      const isManager = action.label.toLowerCase().includes('manager');
-      onOpenCv(isManager ? 'manager' : 'standard');
+      const lower = action.label.toLowerCase();
+      if (lower.includes('infographic') || lower.includes('visual')) {
+        onOpenCv('infographic', 'infographic');
+      } else {
+        const isManager = lower.includes('manager');
+        onOpenCv(isManager ? 'manager' : 'standard', 'pdf');
+      }
       return;
     }
     if (action.actionType === '3d') {

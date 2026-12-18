@@ -18,7 +18,8 @@
 
 - 📄 **[Senior / Lead Front-End CV (PDF)](assets/cv/Mohit_Kumar_Gupta_Standard_Senior_Lead_Frontend_CV_fbf1518f.pdf)**
 - 📄 **[Front-End Engineering Lead / Manager CV (PDF)](assets/cv/Mohit_Kumar_Gupta_Frontend_Manager_Engineering_Lead_CV_f57e8991.pdf)**
-- 📁 **All CV editions:** [`assets/cv/`](assets/cv/)
+- 🎨 **[Executive Infographic Resume (High-Res Image)](assets/cv/Mohit_Kumar_Gupta_Infographic_Resume.png)**
+- 📁 **All CV editions & visual assets:** [`assets/cv/`](assets/cv/)
 
 ---
 

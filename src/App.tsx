@@ -6,7 +6,6 @@ import {
   BrainCircuit,
   Check,
   CheckCircle2,
-  Compass,
   Copy,
   Cpu,
   Download,
@@ -48,6 +47,7 @@ import { CaseStudyBlueprintModal } from './components/CaseStudyBlueprintModal';
 import { CurrentlyExploringSection } from './components/CurrentlyExploringSection';
 import { CvModal } from './components/CvModal';
 import { ExperienceCounterValue } from './components/ExperienceCounterValue';
+import { HeroAiConsole } from './components/HeroAiConsole';
 import { ImpactSimulator } from './components/ImpactSimulator';
 import { InteractiveMindMap } from './components/InteractiveMindMap';
 import { LeadershipValuesSection } from './components/LeadershipValuesSection';
@@ -96,7 +96,8 @@ export function App() {
   );
   const [techFilter, setTechFilter] = useState<TechCategory>('All');
   const [isCvModalOpen, setIsCvModalOpen] = useState(false);
-  const [cvEdition, setCvEdition] = useState<'standard' | 'manager'>('standard');
+  const [cvEdition, setCvEdition] = useState<'standard' | 'manager' | 'infographic'>('standard');
+  const [cvModalTab, setCvModalTab] = useState<'pdf' | 'infographic' | 'interactive'>('pdf');
   const [visionShowcaseTab, setVisionShowcaseTab] = useState<'beyondCode' | 'leadershipCyber'>(
     'beyondCode'
   );
@@ -148,8 +149,12 @@ export function App() {
     setIsAiTwinOpen(true);
   };
 
-  const openCvModal = (edition: 'standard' | 'manager' = 'standard') => {
+  const openCvModal = (
+    edition: 'standard' | 'manager' | 'infographic' = 'standard',
+    tab?: 'pdf' | 'infographic' | 'interactive'
+  ) => {
     setCvEdition(edition);
+    setCvModalTab(tab ?? (edition === 'infographic' ? 'infographic' : 'pdf'));
     setIsCvModalOpen(true);
   };
 
@@ -308,7 +313,16 @@ export function App() {
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => openCvModal('standard')}
+              onClick={() => openCvModal('infographic', 'infographic')}
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 font-sans text-xs font-semibold text-[var(--accent)] hover:border-[var(--accent)] hover:shadow-[0_0_14px_var(--glow-primary)] whitespace-nowrap"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>Infographic CV</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => openCvModal('standard', 'pdf')}
               className="hud-btn-primary inline-flex items-center gap-2 rounded-lg px-3.5 py-2 font-sans text-xs font-semibold whitespace-nowrap shrink-0 sm:px-4"
             >
               <Download className="h-3.5 w-3.5" />
@@ -456,7 +470,7 @@ export function App() {
                 />
               </div>
 
-              <div className="relative z-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+              <div className="relative z-10 grid grid-cols-1 gap-7 lg:grid-cols-12 lg:items-stretch">
                 <div className="flex flex-col justify-between lg:col-span-7">
                   <div>
                     <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3 py-1 font-mono text-xs font-semibold text-[var(--accent)] shadow-[0_0_16px_var(--glow-primary)]">
@@ -464,14 +478,14 @@ export function App() {
                       <span>{PORTFOLIO_PROFILE.statusPill}</span>
                     </div>
 
-                    <p className="hud-gradient-text mt-3 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+                    <p className="hud-gradient-text mt-3.5 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
                       {PORTFOLIO_PROFILE.name}
                     </p>
                     <p className="mt-0.5 font-mono text-xs font-semibold text-[var(--accent-secondary)] sm:text-sm">
                       {PORTFOLIO_PROFILE.subtitle}
                     </p>
 
-                    <h1 className="mt-4 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl lg:text-[2.85rem] lg:leading-[1.12]">
+                    <h1 className="mt-4 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl lg:text-[2.8rem] lg:leading-[1.12]">
                       Building Scalable Digital Experiences{' '}
                       <span className="hud-accent-gradient">
                         with Modern Engineering &amp; AI
@@ -486,53 +500,44 @@ export function App() {
                       {PORTFOLIO_PROFILE.tagline}
                     </p>
 
-                    {/* Glassmorphism Clickable Contact Strip */}
-                    <div className="mt-5 inline-flex max-w-full flex-wrap items-center gap-x-3.5 gap-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/85 px-4 py-2.5 font-mono text-xs text-[var(--text-secondary)] backdrop-blur-md">
-                      <span className="inline-flex items-center gap-1.5">
-                        <MapPin className="h-3.5 w-3.5 text-[var(--accent)]" />
-                        <span>{PORTFOLIO_PROFILE.location}</span>
-                      </span>
-                      <span aria-hidden="true" className="text-[var(--text-muted)]">
-                        |
+                    {/* Glassmorphism Clickable Contact Grid */}
+                    <div className="mt-5 grid grid-cols-1 gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/85 p-3 font-mono text-xs text-[var(--text-secondary)] backdrop-blur-md sm:grid-cols-2">
+                      <span className="inline-flex items-center gap-2 truncate">
+                        <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
+                        <span className="truncate">{PORTFOLIO_PROFILE.location}</span>
                       </span>
                       <a
                         href={`tel:${PORTFOLIO_PROFILE.phone.replace(/\s+/g, '')}`}
-                        className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent)]"
+                        className="inline-flex items-center gap-2 truncate transition-colors hover:text-[var(--accent)]"
                       >
-                        <Phone className="h-3.5 w-3.5 text-[var(--metric-accent)]" />
-                        <span>{PORTFOLIO_PROFILE.phone}</span>
+                        <Phone className="h-3.5 w-3.5 shrink-0 text-[var(--metric-accent)]" />
+                        <span className="truncate tabular-nums">{PORTFOLIO_PROFILE.phone}</span>
                       </a>
-                      <span aria-hidden="true" className="text-[var(--text-muted)]">
-                        |
-                      </span>
                       <a
                         href={`mailto:${PORTFOLIO_PROFILE.email}`}
-                        className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent)]"
+                        className="inline-flex items-center gap-2 truncate transition-colors hover:text-[var(--accent)]"
                       >
-                        <Mail className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
-                        <span>{PORTFOLIO_PROFILE.email}</span>
+                        <Mail className="h-3.5 w-3.5 shrink-0 text-[var(--accent-secondary)]" />
+                        <span className="truncate">{PORTFOLIO_PROFILE.email}</span>
                       </a>
-                      <span aria-hidden="true" className="text-[var(--text-muted)]">
-                        |
-                      </span>
                       <a
                         href={PORTFOLIO_PROFILE.linkedin}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent)]"
+                        className="inline-flex items-center gap-2 truncate transition-colors hover:text-[var(--accent)]"
                       >
-                        <Linkedin className="h-3.5 w-3.5 text-[var(--accent)]" />
-                        <span>linkedin.com/in/mkglooks</span>
+                        <Linkedin className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
+                        <span className="truncate">linkedin.com/in/mkglooks</span>
                       </a>
                     </div>
                   </div>
 
                   {/* Primary Hero CTAs */}
-                  <div className="mt-7 flex flex-wrap items-center gap-3">
+                  <div className="mt-6 flex flex-wrap items-center gap-2.5">
                     <button
                       type="button"
                       onClick={() => navigate('projects')}
-                      className="hud-btn-primary inline-flex items-center gap-2 rounded-lg px-5 py-2.5 font-display text-sm font-semibold whitespace-nowrap"
+                      className="hud-btn-primary inline-flex items-center gap-2 rounded-lg px-4 py-2.5 font-display text-xs font-semibold sm:text-sm whitespace-nowrap shrink-0"
                     >
                       <Layers className="h-4 w-4" />
                       <span>Explore My Work</span>
@@ -541,8 +546,17 @@ export function App() {
 
                     <button
                       type="button"
-                      onClick={() => openCvModal('standard')}
-                      className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 font-display text-sm font-semibold text-[var(--text-primary)] transition-all hover:-translate-y-0.5 hover:border-[var(--accent)] whitespace-nowrap"
+                      onClick={() => openCvModal('infographic', 'infographic')}
+                      className="inline-flex items-center gap-2 rounded-lg border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-3.5 py-2.5 font-display text-xs font-semibold text-[var(--accent)] transition-all hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-[0_0_16px_var(--glow-primary)] sm:text-sm whitespace-nowrap shrink-0"
+                    >
+                      <Sparkles className="h-4 w-4" />
+                      <span>Infographic Resume</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => openCvModal('standard', 'pdf')}
+                      className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2.5 font-display text-xs font-semibold text-[var(--text-primary)] transition-all hover:-translate-y-0.5 hover:border-[var(--accent)] sm:text-sm whitespace-nowrap shrink-0"
                     >
                       <Download className="h-4 w-4 text-[var(--accent)]" />
                       <span>Download CV</span>
@@ -551,7 +565,7 @@ export function App() {
                     <button
                       type="button"
                       onClick={() => navigate('journey', 'contact')}
-                      className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-4 py-2.5 font-display text-sm font-semibold text-[var(--text-primary)] transition-all hover:-translate-y-0.5 hover:border-[var(--accent-secondary)] whitespace-nowrap"
+                      className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3.5 py-2.5 font-display text-xs font-semibold text-[var(--text-primary)] transition-all hover:-translate-y-0.5 hover:border-[var(--accent-secondary)] sm:text-sm whitespace-nowrap shrink-0"
                     >
                       <Send className="h-4 w-4 text-[var(--accent-secondary)]" />
                       <span>Let&apos;s Connect</span>
@@ -559,48 +573,14 @@ export function App() {
                   </div>
                 </div>
 
-                {/* Right Column: Full Uncropped Executive Visual Summary */}
-                <div className="lg:col-span-5">
-                  <GlassPanel reticle sheen className="flex flex-col justify-between rounded-2xl p-3 sm:p-4">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setLightboxImage({
-                          src: PORTFOLIO_PROFILE.bannerBuildingNext,
-                          alt: 'Mohit Kumar Gupta — Building Scalable Digital Experiences Infographic',
-                          title: "Building What's Next · Architecture Summary",
-                        })
-                      }
-                      aria-label="Expand architecture infographic fullscreen"
-                      className="group relative block w-full cursor-zoom-in overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[#050a18] text-left"
-                    >
-                      <img
-                        src={PORTFOLIO_PROFILE.bannerBuildingNext}
-                        alt="Mohit Kumar Gupta — Building Scalable Digital Experiences Infographic"
-                        referrerPolicy="no-referrer"
-                        className="block h-auto w-full object-contain transition-transform duration-300 group-hover:scale-[1.015]"
-                      />
-                      <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-md border border-cyan-400/40 bg-slate-950/80 px-2 py-1 font-mono text-[10px] font-semibold text-cyan-200 backdrop-blur-sm transition-colors group-hover:border-cyan-300 group-hover:text-white">
-                        <Maximize2 className="h-3 w-3" />
-                        <span>Expand</span>
-                      </span>
-                    </button>
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1">
-                      <p className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--text-muted)]">
-                        <Radar className="h-3.5 w-3.5 text-[var(--accent)]" />
-                        <span>Visual Architecture · 15+ Years</span>
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => navigate('mind-map')}
-                        className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[var(--accent)] hover:underline whitespace-nowrap"
-                      >
-                        <Compass className="h-3 w-3" />
-                        <span>Open Interactive Graph</span>
-                        <ArrowRight className="h-3 w-3" />
-                      </button>
-                    </div>
-                  </GlassPanel>
+                {/* Right Column: Futuristic AI Engineering Command Console */}
+                <div className="flex flex-col lg:col-span-5">
+                  <HeroAiConsole
+                    onOpenLightbox={setLightboxImage}
+                    onOpenInfographicCv={() => openCvModal('infographic', 'infographic')}
+                    onNavigate={navigate}
+                    onAskAiTwin={askAiTwinWithPrompt}
+                  />
                 </div>
               </div>
               <EnergyWave theme={theme} position="inline" className="mt-7" />
@@ -1526,11 +1506,16 @@ export function App() {
         isOpen={isCvModalOpen}
         onClose={() => setIsCvModalOpen(false)}
         defaultEdition={cvEdition}
+        defaultTab={cvModalTab}
         onTriggerDownloadToast={(downloadedEdition) =>
           showToast(
-            downloadedEdition === 'manager'
-              ? 'Downloading Mohit_Kumar_Gupta_Frontend_Manager_Engineering_Lead_CV_f57e8991.pdf...'
-              : 'Downloading Mohit_Kumar_Gupta_Standard_Senior_Lead_Frontend_CV_fbf1518f.pdf...'
+            downloadedEdition === 'infographic'
+              ? 'Downloading Mohit_Kumar_Gupta_Infographic_Resume.png...'
+              : downloadedEdition === 'manager'
+                ? 'Downloading Mohit_Kumar_Gupta_Frontend_Manager_Engineering_Lead_CV_f57e8991.pdf...'
+                : downloadedEdition === 'detailed'
+                  ? 'Downloading Mohit_Kumar_Gupta_Detailed_Master_CV.pdf...'
+                  : 'Downloading Mohit_Kumar_Gupta_Standard_Senior_Lead_Frontend_CV_fbf1518f.pdf...'
           )
         }
       />

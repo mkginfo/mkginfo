@@ -1,5 +1,8 @@
 {
   "name": "Mohit Kumar Gupta — Lead Frontend Engineer & AI Architect",
   "description": "Interactive 3D AI Galaxy & Neural Architecture portfolio of Mohit Kumar Gupta (mkginfo).",
-  "requestFramePermissions": []
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }
