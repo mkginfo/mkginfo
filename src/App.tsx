@@ -1,21 +1,27 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Accessibility,
+  AlertCircle,
   ArrowRight,
   Bot,
   Box,
   BrainCircuit,
+  Briefcase,
   Check,
   CheckCircle2,
+  Compass,
   Copy,
   Cpu,
   Download,
   ExternalLink,
   Github,
   GraduationCap,
+  Home,
   Landmark,
   Layers,
   Leaf,
   Linkedin,
+  Loader2,
   Mail,
   MapPin,
   Maximize2,
@@ -25,8 +31,11 @@ import {
   Orbit,
   Phone,
   Plane,
+  Printer,
   Radar,
+  Search,
   Send,
+  Share2,
   ShieldCheck,
   Sparkles,
   Sun,
@@ -44,20 +53,27 @@ import { GlassPanel } from './components/background/GlassPanel';
 import { SectionDivider } from './components/background/SectionDivider';
 import { CareerJourneyBadges } from './components/CareerJourneyBadges';
 import { CaseStudyBlueprintModal } from './components/CaseStudyBlueprintModal';
+import { CommandPalette } from './components/CommandPalette';
 import { CurrentlyExploringSection } from './components/CurrentlyExploringSection';
 import { CvModal } from './components/CvModal';
+import { DesignSystemPlayground } from './components/DesignSystemPlayground';
+import { ExecutiveDossierModal } from './components/ExecutiveDossierModal';
 import { ExperienceCounterValue } from './components/ExperienceCounterValue';
 import { HeroAiConsole } from './components/HeroAiConsole';
 import { ImpactSimulator } from './components/ImpactSimulator';
 import { InteractiveMindMap } from './components/InteractiveMindMap';
+import { InterviewQaDeck } from './components/InterviewQaDeck';
 import { LeadershipValuesSection } from './components/LeadershipValuesSection';
+import { MicroFrontendDiagram } from './components/MicroFrontendDiagram';
 import { NeuroCore3D } from './components/NeuroCore3D';
 import { ScalableAboutBanner } from './components/ScalableAboutBanner';
+import { SignalsPlayground } from './components/SignalsPlayground';
 import { TechNeuralMatrix } from './components/TechNeuralMatrix';
 import { TimelineMissionConsole } from './components/TimelineMissionConsole';
 import {
   APP_PAGES,
   useThemeRoute,
+  type PageId,
   type ThemeMode,
 } from './context/ThemeContext';
 import {
@@ -69,7 +85,6 @@ import {
   VISITOR_LENSES,
   type CaseStudy,
   type TechCategory,
-  type VisitorLensId,
 } from './data/portfolioData';
 
 const CONTACT_TOPICS = [
@@ -87,15 +102,29 @@ const THEME_OPTIONS: { id: ThemeMode; label: string; icon: React.ComponentType<{
   ];
 
 export function App() {
-  const { theme, setTheme, page, navigate } = useThemeRoute();
+  const {
+    theme,
+    setTheme,
+    page,
+    lens,
+    setLens,
+    reducedMotion,
+    setReducedMotion,
+    highContrast,
+    setHighContrast,
+    navigate,
+    getShareableUrl,
+  } = useThemeRoute();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeLensId, setActiveLensId] = useState<VisitorLensId>('executive');
+  const [a11yMenuOpen, setA11yMenuOpen] = useState(false);
   const [selectedTimelineRoleId, setSelectedTimelineRoleId] = useState<string>(
     CAREER_TIMELINE[0].id
   );
   const [techFilter, setTechFilter] = useState<TechCategory>('All');
   const [isCvModalOpen, setIsCvModalOpen] = useState(false);
+  const [isDossierOpen, setIsDossierOpen] = useState(false);
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [cvEdition, setCvEdition] = useState<'standard' | 'manager' | 'infographic'>('standard');
   const [cvModalTab, setCvModalTab] = useState<'pdf' | 'infographic' | 'interactive'>('pdf');
   const [visionShowcaseTab, setVisionShowcaseTab] = useState<'beyondCode' | 'leadershipCyber'>(
@@ -117,9 +146,11 @@ export function App() {
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   useEffect(() => {
-    if (!lightboxImage) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsCommandPaletteOpen((prev) => !prev);
+      } else if (e.key === 'Escape' && lightboxImage) {
         setLightboxImage(null);
       }
     };
@@ -131,17 +162,32 @@ export function App() {
   const [contactName, setContactName] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [contactMessage, setContactMessage] = useState('');
+  const [contactSending, setContactSending] = useState(false);
   const [contactSent, setContactSent] = useState(false);
+  const [contactDeliveredSmtp, setContactDeliveredSmtp] = useState(false);
+  const [contactStatusNote, setContactStatusNote] = useState<string | null>(null);
+  const [contactError, setContactError] = useState<string | null>(null);
+  const [contactSummaryText, setContactSummaryText] = useState<string>('');
   const [lastMailtoHref, setLastMailtoHref] = useState<string>(
     `mailto:${PORTFOLIO_PROFILE.email}`
   );
 
   const activeLens =
-    VISITOR_LENSES.find((lens) => lens.id === activeLensId) ?? VISITOR_LENSES[0];
+    VISITOR_LENSES.find((item) => item.id === lens) ?? VISITOR_LENSES[0];
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3200);
+  };
+
+  const handleCopyShareLink = async () => {
+    const shareUrl = getShareableUrl();
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      showToast('Shareable deep link copied (page + theme + lens)');
+    } catch {
+      showToast('Link ready in address bar');
+    }
   };
 
   const askAiTwinWithPrompt = (prompt: string) => {
@@ -169,21 +215,87 @@ export function App() {
     }
   };
 
-  const handleContactSubmit = (e: React.FormEvent) => {
+  const handleCopyInquiryDetails = async () => {
+    if (!contactSummaryText) return;
+    try {
+      await navigator.clipboard.writeText(contactSummaryText);
+      showToast(`Inquiry details copied — ready to send to ${PORTFOLIO_PROFILE.email}`);
+    } catch {
+      showToast(`Recipient: ${PORTFOLIO_PROFILE.email}`);
+    }
+  };
+
+  const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!contactName.trim() || !contactEmail.trim() || !contactMessage.trim()) return;
-    const subject = encodeURIComponent(
-      `[Portfolio · ${contactTopic}] Message from ${contactName.trim()}`
+    const trimmedName = contactName.trim();
+    const trimmedEmail = contactEmail.trim();
+    const trimmedMsg = contactMessage.trim();
+    if (!trimmedName || !trimmedEmail || !trimmedMsg || contactSending) return;
+
+    setContactSending(true);
+    setContactError(null);
+    setContactSent(false);
+    setContactDeliveredSmtp(false);
+
+    const fallbackSubject = encodeURIComponent(
+      `[Portfolio · ${contactTopic}] Inquiry from ${trimmedName}`
     );
-    const body = encodeURIComponent(
-      `Name: ${contactName.trim()}\nEmail: ${contactEmail.trim()}\nTopic: ${contactTopic}\n\n${contactMessage.trim()}`
-    );
-    setLastMailtoHref(`mailto:${PORTFOLIO_PROFILE.email}?subject=${subject}&body=${body}`);
-    setContactSent(true);
-    setContactName('');
-    setContactEmail('');
-    setContactMessage('');
-    setTimeout(() => setContactSent(false), 8000);
+    const fallbackBody = [
+      `Name: ${trimmedName}`,
+      `Email: ${trimmedEmail}`,
+      `Topic: ${contactTopic}`,
+      ``,
+      trimmedMsg,
+    ].join('\n');
+    const fallbackMailto = `mailto:${PORTFOLIO_PROFILE.email}?subject=${fallbackSubject}&body=${encodeURIComponent(
+      fallbackBody
+    )}`;
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: trimmedName,
+          email: trimmedEmail,
+          topic: contactTopic,
+          message: trimmedMsg,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setLastMailtoHref(data?.mailtoHref || fallbackMailto);
+        setContactSummaryText(data?.formattedSummary || fallbackBody);
+        setContactError(data?.error || 'Could not validate inquiry details.');
+        return;
+      }
+
+      setLastMailtoHref(data.mailtoHref || fallbackMailto);
+      setContactSummaryText(data.formattedSummary || fallbackBody);
+      setContactDeliveredSmtp(Boolean(data.delivered));
+      setContactStatusNote(
+        data.message || `Inquiry ready for ${PORTFOLIO_PROFILE.email}.`
+      );
+      setContactSent(true);
+      setContactName('');
+      setContactEmail('');
+      setContactMessage('');
+      if (data.delivered) {
+        showToast(`Email delivered to ${PORTFOLIO_PROFILE.email}`);
+      } else {
+        showToast(`Inquiry prepared for ${PORTFOLIO_PROFILE.email}`);
+      }
+    } catch {
+      setLastMailtoHref(fallbackMailto);
+      setContactSummaryText(fallbackBody);
+      setContactDeliveredSmtp(false);
+      setContactStatusNote(
+        `Inquiry formatted for ${PORTFOLIO_PROFILE.email}. Click "Send via Email App" below to dispatch.`
+      );
+      setContactSent(true);
+    } finally {
+      setContactSending(false);
+    }
   };
 
   const handleSelectTechCategory = (category: TechCategory) => {
@@ -267,7 +379,7 @@ export function App() {
       {/* 1. Strict 3-Zone Sticky Top Navigation Bar */}
       <header
         style={{ backgroundColor: 'var(--bg-header)' }}
-        className="sticky top-0 z-40 border-b border-[var(--border-subtle)] backdrop-blur-xl"
+        className="print-hide sticky top-0 z-40 border-b border-[var(--border-subtle)] backdrop-blur-xl"
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:gap-8 sm:px-8">
           {/* Zone 1: Single-line Brand Wordmark */}
@@ -313,15 +425,6 @@ export function App() {
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => openCvModal('infographic', 'infographic')}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 font-sans text-xs font-semibold text-[var(--accent)] hover:border-[var(--accent)] hover:shadow-[0_0_14px_var(--glow-primary)] whitespace-nowrap"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Infographic CV</span>
-            </button>
-
-            <button
-              type="button"
               onClick={() => openCvModal('standard', 'pdf')}
               className="hud-btn-primary inline-flex items-center gap-2 rounded-lg px-3.5 py-2 font-sans text-xs font-semibold whitespace-nowrap shrink-0 sm:px-4"
             >
@@ -333,7 +436,7 @@ export function App() {
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label="Toggle page navigation menu"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] lg:hidden"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] lg:hidden"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
@@ -361,7 +464,7 @@ export function App() {
                       navigate(item.id);
                       setMobileMenuOpen(false);
                     }}
-                    className={`flex items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors ${
+                    className={`flex min-h-[44px] items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
                       active
                         ? 'bg-[var(--accent-soft)] font-semibold text-[var(--accent)]'
                         : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]'
@@ -379,17 +482,109 @@ export function App() {
         )}
       </header>
 
-      {/* 2. Workspace Toolbar: Page Indicator + 3-Way Theme Switcher + AI Twin Trigger */}
-      <div className="relative z-10 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-8">
+      {/* 2. Workspace Toolbar: Page Indicator + Quick Actions + 3-Way Theme Switcher + AI Twin Trigger */}
+      <div className="print-hide relative z-10 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-4 py-2 sm:px-8">
           <div className="flex items-center gap-2 font-mono text-xs text-[var(--text-muted)]">
             <span className="font-semibold text-[var(--accent)]">{currentPageMeta.label}</span>
             <span aria-hidden="true">·</span>
-            <span>{currentPageMeta.shortDesc}</span>
+            <span className="hidden sm:inline">{currentPageMeta.shortDesc}</span>
+            <span className="sm:hidden">15+ Yrs · Almere, NL</span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            {/* Multi-Theme Switcher: Light Editorial | Dark Slate | Cyber */}
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Global Search / Command Palette Trigger */}
+            <button
+              type="button"
+              onClick={() => setIsCommandPaletteOpen(true)}
+              aria-label="Open command palette (Ctrl+K)"
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] whitespace-nowrap"
+            >
+              <Search className="h-3.5 w-3.5" />
+              <span className="hidden md:inline">Search</span>
+              <kbd className="hidden rounded border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-1 py-0.5 text-[10px] text-[var(--text-muted)] sm:inline">
+                Ctrl+K
+              </kbd>
+            </button>
+
+            {/* Print-Ready Executive Dossier */}
+            <button
+              type="button"
+              onClick={() => setIsDossierOpen(true)}
+              aria-label="Open print-ready Executive Dossier"
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] whitespace-nowrap"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              <span className="hidden md:inline">Dossier</span>
+            </button>
+
+            {/* Shareable Deep Link */}
+            <button
+              type="button"
+              onClick={handleCopyShareLink}
+              aria-label="Copy shareable link with current page, theme, and lens"
+              title="Copy shareable link (page + theme + lens)"
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] whitespace-nowrap"
+            >
+              <Share2 className="h-3.5 w-3.5" />
+              <span className="hidden xl:inline">Share</span>
+            </button>
+
+            {/* Quick Accessibility Preferences Toggle */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setA11yMenuOpen((prev) => !prev)}
+                aria-expanded={a11yMenuOpen}
+                aria-label="Accessibility preferences: Reduced motion and high contrast"
+                className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[11px] font-medium transition-colors whitespace-nowrap ${
+                  reducedMotion || highContrast
+                    ? 'border-[var(--metric-accent)] bg-[var(--metric-soft)] text-[var(--metric-accent)] font-semibold'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]'
+                }`}
+              >
+                <Accessibility className="h-3.5 w-3.5" />
+                <span className="hidden xl:inline">A11y</span>
+              </button>
+              {a11yMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label="Accessibility display options"
+                  className="theme-card absolute right-0 top-10 z-50 w-56 rounded-xl p-2 shadow-xl space-y-1.5"
+                >
+                  <button
+                    type="button"
+                    role="menuitemcheckbox"
+                    aria-checked={reducedMotion}
+                    onClick={() => setReducedMotion(!reducedMotion)}
+                    className={`flex w-full min-h-[36px] items-center justify-between rounded-lg px-2.5 py-1.5 font-mono text-[11px] transition-colors ${
+                      reducedMotion
+                        ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
+                        : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    <span>Reduced Motion</span>
+                    <span>{reducedMotion ? 'ON' : 'OFF'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitemcheckbox"
+                    aria-checked={highContrast}
+                    onClick={() => setHighContrast(!highContrast)}
+                    className={`flex w-full min-h-[36px] items-center justify-between rounded-lg px-2.5 py-1.5 font-mono text-[11px] transition-colors ${
+                      highContrast
+                        ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
+                        : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    <span>High Contrast</span>
+                    <span>{highContrast ? 'ON' : 'OFF'}</span>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Multi-Theme Switcher: Holo Light | Cyber Dark | Neon Cyber */}
             <div
               role="group"
               aria-label="Color theme switcher"
@@ -404,14 +599,14 @@ export function App() {
                     type="button"
                     onClick={() => setTheme(opt.id)}
                     aria-pressed={active}
-                    className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-[11px] font-medium transition-all whitespace-nowrap ${
+                    className={`inline-flex min-h-[30px] items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[11px] font-medium transition-all whitespace-nowrap sm:px-2.5 ${
                       active
                         ? 'hud-pill-active font-semibold'
                         : 'text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
-                    <span>{opt.label}</span>
+                    <span className="hidden sm:inline">{opt.label}</span>
                   </button>
                 );
               })}
@@ -420,7 +615,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setIsAiTwinOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1 font-mono text-[11px] font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] whitespace-nowrap"
+              className="hidden sm:inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1 font-mono text-[11px] font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] whitespace-nowrap"
             >
               <Bot className="h-3.5 w-3.5 text-[var(--accent)]" />
               <span>Ask AI Twin</span>
@@ -473,10 +668,10 @@ export function App() {
               <div className="relative z-10 grid grid-cols-1 gap-7 lg:grid-cols-12 lg:items-stretch">
                 <div className="flex flex-col justify-between lg:col-span-7">
                   <div>
-                    <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3 py-1 font-mono text-xs font-semibold text-[var(--accent)] shadow-[0_0_16px_var(--glow-primary)]">
+                    <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-[var(--accent)]">
                       <Orbit className="h-3.5 w-3.5 shrink-0" />
                       <span>{PORTFOLIO_PROFILE.statusPill}</span>
-                    </div>
+                    </p>
 
                     <p className="hud-gradient-text mt-3.5 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
                       {PORTFOLIO_PROFILE.name}
@@ -533,43 +728,75 @@ export function App() {
                   </div>
 
                   {/* Primary Hero CTAs */}
-                  <div className="mt-6 flex flex-wrap items-center gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => navigate('projects')}
-                      className="hud-btn-primary inline-flex items-center gap-2 rounded-lg px-4 py-2.5 font-display text-xs font-semibold sm:text-sm whitespace-nowrap shrink-0"
-                    >
-                      <Layers className="h-4 w-4" />
-                      <span>Explore My Work</span>
-                      <ArrowRight className="h-4 w-4" />
-                    </button>
+                  <div className="mt-6 space-y-3">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => navigate('projects')}
+                        className="hud-btn-primary inline-flex min-h-[42px] items-center gap-2 rounded-lg px-4 py-2.5 font-display text-xs font-semibold sm:text-sm whitespace-nowrap shrink-0"
+                      >
+                        <Layers className="h-4 w-4" />
+                        <span>Explore My Work</span>
+                        <ArrowRight className="h-4 w-4" />
+                      </button>
 
-                    <button
-                      type="button"
-                      onClick={() => openCvModal('infographic', 'infographic')}
-                      className="inline-flex items-center gap-2 rounded-lg border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-3.5 py-2.5 font-display text-xs font-semibold text-[var(--accent)] transition-all hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-[0_0_16px_var(--glow-primary)] sm:text-sm whitespace-nowrap shrink-0"
-                    >
-                      <Sparkles className="h-4 w-4" />
-                      <span>Infographic Resume</span>
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => openCvModal('infographic', 'infographic')}
+                        className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-3.5 py-2.5 font-display text-xs font-semibold text-[var(--accent)] transition-all hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-[0_0_16px_var(--glow-primary)] sm:text-sm whitespace-nowrap shrink-0"
+                      >
+                        <Sparkles className="h-4 w-4" />
+                        <span>Infographic Resume</span>
+                      </button>
 
-                    <button
-                      type="button"
-                      onClick={() => openCvModal('standard', 'pdf')}
-                      className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2.5 font-display text-xs font-semibold text-[var(--text-primary)] transition-all hover:-translate-y-0.5 hover:border-[var(--accent)] sm:text-sm whitespace-nowrap shrink-0"
-                    >
-                      <Download className="h-4 w-4 text-[var(--accent)]" />
-                      <span>Download CV</span>
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => openCvModal('standard', 'pdf')}
+                        className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2.5 font-display text-xs font-semibold text-[var(--text-primary)] transition-all hover:-translate-y-0.5 hover:border-[var(--accent)] sm:text-sm whitespace-nowrap shrink-0"
+                      >
+                        <Download className="h-4 w-4 text-[var(--accent)]" />
+                        <span>Download CV</span>
+                      </button>
 
-                    <button
-                      type="button"
-                      onClick={() => navigate('journey', 'contact')}
-                      className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3.5 py-2.5 font-display text-xs font-semibold text-[var(--text-primary)] transition-all hover:-translate-y-0.5 hover:border-[var(--accent-secondary)] sm:text-sm whitespace-nowrap shrink-0"
-                    >
-                      <Send className="h-4 w-4 text-[var(--accent-secondary)]" />
-                      <span>Let&apos;s Connect</span>
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => navigate('journey', 'contact')}
+                        className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3.5 py-2.5 font-display text-xs font-semibold text-[var(--text-primary)] transition-all hover:-translate-y-0.5 hover:border-[var(--accent-secondary)] sm:text-sm whitespace-nowrap shrink-0"
+                      >
+                        <Send className="h-4 w-4 text-[var(--accent-secondary)]" />
+                        <span>Let&apos;s Connect</span>
+                      </button>
+                    </div>
+
+                    {/* Subtle Futuristic Quick-Jump Row */}
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-[11px] text-[var(--text-muted)]">
+                      <button
+                        type="button"
+                        onClick={() => navigate('projects', 'mfe-topology')}
+                        className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent)]"
+                      >
+                        <Network className="h-3.5 w-3.5 text-[var(--accent)]" />
+                        <span>Micro-Frontend Blueprint</span>
+                      </button>
+                      <span aria-hidden="true">·</span>
+                      <button
+                        type="button"
+                        onClick={() => setIsDossierOpen(true)}
+                        className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent)]"
+                      >
+                        <Printer className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
+                        <span>Print Executive Dossier</span>
+                      </button>
+                      <span aria-hidden="true">·</span>
+                      <button
+                        type="button"
+                        onClick={() => setIsCommandPaletteOpen(true)}
+                        className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent)]"
+                      >
+                        <Search className="h-3.5 w-3.5 text-[var(--metric-accent)]" />
+                        <span>Quick Jump (Ctrl+K)</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
 
@@ -633,17 +860,13 @@ export function App() {
             </section>
 
             {/* Adaptive Visitor Lens + Interactive 3D Architecture Core */}
-            <section className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch">
+            <section id="adaptive-brief" className="scroll-mt-24 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch">
               <div className="theme-card cyber-glow-card hud-reticle flex flex-col justify-between rounded-2xl p-6 sm:p-7 lg:col-span-7">
                 <div>
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                      <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-[var(--accent)]">
-                        <span
-                          aria-hidden="true"
-                          className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] shadow-[0_0_8px_var(--glow-primary)]"
-                        />
-                        <span>01 // Adaptive Perspective</span>
+                      <p className="font-mono text-xs font-semibold text-[var(--accent)]">
+                        01. Adaptive Perspective
                       </p>
                       <h2 className="mt-1 text-2xl font-bold text-[var(--text-primary)]">
                         Executive Engineering Brief
@@ -651,20 +874,20 @@ export function App() {
                     </div>
 
                     <div className="inline-flex flex-wrap gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-1 self-start">
-                      {VISITOR_LENSES.map((lens) => {
-                        const active = lens.id === activeLens.id;
+                      {VISITOR_LENSES.map((item) => {
+                        const active = item.id === activeLens.id;
                         return (
                           <button
-                            key={lens.id}
+                            key={item.id}
                             type="button"
-                            onClick={() => setActiveLensId(lens.id)}
+                            onClick={() => setLens(item.id)}
                             className={`rounded-lg px-2.5 py-1.5 font-mono text-[11px] font-medium transition-all whitespace-nowrap ${
                               active
                                 ? 'hud-pill-active font-semibold'
                                 : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
                             }`}
                           >
-                            {lens.label}
+                            {item.label}
                           </button>
                         );
                       })}
@@ -775,9 +998,8 @@ export function App() {
         {page === 'mind-map' && (
           <div className="space-y-12">
             <div>
-              <p className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-3 py-1 font-mono text-xs font-semibold text-[var(--accent)] shadow-[0_0_14px_var(--glow-primary)]">
-                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-                <span>02 // Visual Knowledge Architecture</span>
+              <p className="font-mono text-xs font-semibold text-[var(--accent)]">
+                02. Visual Knowledge Architecture
               </p>
               <h1 className="mt-2.5 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
                 Interactive Mind Map &amp;{' '}
@@ -822,9 +1044,8 @@ export function App() {
           <div className="space-y-12">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-3 py-1 font-mono text-xs font-semibold text-[var(--accent)] shadow-[0_0_14px_var(--glow-primary)]">
-                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-                  <span>03 // Enterprise Systems &amp; 3D Delivery</span>
+                <p className="font-mono text-xs font-semibold text-[var(--accent)]">
+                  03. Enterprise Systems &amp; 3D Delivery
                 </p>
                 <h1 className="mt-2.5 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
                   Featured Portfolio{' '}
@@ -960,6 +1181,12 @@ export function App() {
               })}
             </div>
 
+            <SectionDivider label="Interactive Micro-Frontend Topology" />
+
+            <div id="mfe-topology" className="scroll-mt-24">
+              <MicroFrontendDiagram onAskAiTwin={askAiTwinWithPrompt} />
+            </div>
+
             <SectionDivider label="Executive Infographic Deck" />
 
             {/* Executive Infographic Deck — Full Uncropped Sci-Fi Showcase */}
@@ -1051,9 +1278,8 @@ export function App() {
         {page === 'journey' && (
           <div className="space-y-12">
             <div>
-              <p className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-3 py-1 font-mono text-xs font-semibold text-[var(--accent)] shadow-[0_0_14px_var(--glow-primary)]">
-                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-                <span>04 // 15+ Year Career Trajectory</span>
+              <p className="font-mono text-xs font-semibold text-[var(--accent)]">
+                04. 15+ Year Career Trajectory
               </p>
               <h1 className="mt-2.5 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
                 Interactive Career Timeline &amp;{' '}
@@ -1088,6 +1314,8 @@ export function App() {
             <SectionDivider label="Leadership & Values" />
 
             <LeadershipValuesSection />
+
+            <InterviewQaDeck onAskAiTwin={askAiTwinWithPrompt} />
 
             {/* Direct Contact Uplink */}
             <section id="contact" className="border-t border-[var(--border-subtle)] pt-12">
@@ -1262,33 +1490,66 @@ export function App() {
                       />
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-4">
-                      {contactSent ? (
-                        <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-[var(--metric-accent)]">
-                          <span className="inline-flex items-center gap-1.5">
-                            <CheckCircle2 className="h-4 w-4" />
-                            <span>Message prepared for {PORTFOLIO_PROFILE.email}.</span>
+                    {contactError && (
+                      <div className="flex items-start gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-[var(--text-primary)]">
+                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+                        <span>{contactError}</span>
+                      </div>
+                    )}
+
+                    {contactSent && (
+                      <div className="space-y-3 rounded-xl border border-[var(--metric-accent)]/45 bg-[var(--metric-soft)] p-4 text-xs">
+                        <div className="flex items-start gap-2 text-[var(--metric-accent)] font-semibold">
+                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                          <span>
+                            {contactDeliveredSmtp
+                              ? `Direct email sent to ${PORTFOLIO_PROFILE.email}`
+                              : contactStatusNote ||
+                                `Inquiry prepared for ${PORTFOLIO_PROFILE.email}.`}
                           </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2.5">
                           <a
                             href={lastMailtoHref}
-                            className="inline-flex items-center gap-1 rounded-md border border-[var(--metric-accent)] bg-[var(--metric-soft)] px-2.5 py-1 font-mono text-[11px] font-semibold"
+                            className="hud-btn-primary inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 font-mono text-[11px] font-semibold"
                           >
-                            <span>Open Email Client</span>
+                            <Mail className="h-3.5 w-3.5" />
+                            <span>Send via Email App</span>
                             <ExternalLink className="h-3 w-3" />
                           </a>
+                          <button
+                            type="button"
+                            onClick={handleCopyInquiryDetails}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 font-mono text-[11px] font-semibold text-[var(--text-primary)] hover:border-[var(--accent)]"
+                          >
+                            <Copy className="h-3.5 w-3.5 text-[var(--accent)]" />
+                            <span>Copy Full Inquiry Details</span>
+                          </button>
                         </div>
-                      ) : (
-                        <span className="font-mono text-xs text-[var(--text-muted)]">
-                          Direct message · No intermediary gatekeepers
-                        </span>
-                      )}
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <span className="font-mono text-xs text-[var(--text-muted)]">
+                        Routes inquiry directly to {PORTFOLIO_PROFILE.email}
+                      </span>
 
                       <button
                         type="submit"
-                        className="hud-btn-primary inline-flex items-center gap-2 rounded-lg px-6 py-2.5 font-display text-sm font-semibold"
+                        disabled={contactSending}
+                        className="hud-btn-primary inline-flex items-center gap-2 rounded-lg px-6 py-2.5 font-display text-sm font-semibold disabled:opacity-60"
                       >
-                        <Send className="h-4 w-4" />
-                        <span>Send Message</span>
+                        {contactSending ? (
+                          <>
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                            <span>Sending...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Send className="h-4 w-4" />
+                            <span>Send Message to Mohit</span>
+                          </>
+                        )}
                       </button>
                     </div>
                   </form>
@@ -1306,12 +1567,8 @@ export function App() {
             {/* Top Editorial + Visual Blueprint Toggle */}
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-7">
-                <p className="inline-flex items-center gap-2 rounded-full border border-[var(--metric-accent)]/30 bg-[var(--metric-soft)] px-3 py-1 font-mono text-xs font-semibold text-[var(--metric-accent)] shadow-[0_0_14px_var(--glow-primary)]">
-                  <span
-                    aria-hidden="true"
-                    className="h-1.5 w-1.5 rounded-full bg-[var(--metric-accent)]"
-                  />
-                  <span>05 // AI-First &amp; Sustainable Web Engineering</span>
+                <p className="font-mono text-xs font-semibold text-[var(--metric-accent)]">
+                  05. AI-First &amp; Sustainable Web Engineering
                 </p>
                 <h1 className="mt-2.5 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
                   Think Beyond Code: How People Will Experience the{' '}
@@ -1442,13 +1699,17 @@ export function App() {
 
             <AiWorkflowStudio onAskAiTwin={askAiTwinWithPrompt} />
 
+            <SignalsPlayground />
+
+            <DesignSystemPlayground />
+
             <ImpactSimulator />
           </div>
         )}
       </main>
 
       {/* 4. Holographic Horizon & Clean Footer */}
-      <footer className="relative z-10 mt-12 bg-[var(--bg-surface)] pb-8 backdrop-blur-md">
+      <footer className="print-hide relative z-10 mt-12 bg-[var(--bg-surface)] pb-24 lg:pb-8 backdrop-blur-md">
         <EnergyWave theme={theme} position="inline" className="mb-8" />
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-center sm:flex-row sm:px-8 sm:text-left">
           <div>
@@ -1481,11 +1742,55 @@ export function App() {
         </div>
       </footer>
 
+      {/* Compact Mobile Bottom Navigation Bar (under 15% viewport height, 44px+ touch targets) */}
+      <nav
+        aria-label="Mobile quick navigation"
+        style={{ backgroundColor: 'var(--bg-header)' }}
+        className="print-hide fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-subtle)] backdrop-blur-xl lg:hidden"
+      >
+        <div className="grid grid-cols-5">
+          {(
+            [
+              { id: 'overview', label: 'Home', icon: Home },
+              { id: 'mind-map', label: 'Map', icon: Compass },
+              { id: 'projects', label: 'Work', icon: Layers },
+              { id: 'journey', label: 'Career', icon: Briefcase },
+              { id: 'ai-lab', label: 'AI Lab', icon: Sparkles },
+            ] as { id: PageId; label: string; icon: React.ComponentType<{ className?: string }> }[]
+          ).map((item) => {
+            const Icon = item.icon;
+            const active = page === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => navigate(item.id)}
+                aria-current={active ? 'page' : undefined}
+                className={`flex min-h-[54px] flex-col items-center justify-center gap-0.5 px-1 text-[10px] font-medium transition-colors ${
+                  active
+                    ? 'text-[var(--accent)] font-semibold'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <span
+                  className={`flex h-7 w-10 items-center justify-center rounded-full transition-colors ${
+                    active ? 'bg-[var(--accent-soft)]' : ''
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                </span>
+                <span className="leading-none">{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
       {/* 5. Toast Notification */}
       {toastMessage && (
         <div
           role="status"
-          className="theme-card fixed bottom-20 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full px-4 py-2 font-mono text-xs font-semibold text-[var(--text-primary)] shadow-xl"
+          className="theme-card fixed bottom-20 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full px-4 py-2 font-mono text-xs font-semibold text-[var(--text-primary)] shadow-xl lg:bottom-8"
         >
           <CheckCircle2 className="h-4 w-4 text-[var(--metric-accent)]" />
           <span>{toastMessage}</span>
@@ -1493,6 +1798,25 @@ export function App() {
       )}
 
       {/* 6. Global Interactive Overlays */}
+      <CommandPalette
+        isOpen={isCommandPaletteOpen}
+        onClose={() => setIsCommandPaletteOpen(false)}
+        onOpenCv={openCvModal}
+        onOpenDossier={() => setIsDossierOpen(true)}
+        onOpen3D={() => setIs3DAircraftOpen(true)}
+        onAskAiTwin={askAiTwinWithPrompt}
+        onJumpToSkillCategory={handleSelectTechCategory}
+      />
+
+      <ExecutiveDossierModal
+        isOpen={isDossierOpen}
+        onClose={() => setIsDossierOpen(false)}
+        onOpenFullCv={() => {
+          setIsDossierOpen(false);
+          openCvModal('standard', 'pdf');
+        }}
+      />
+
       <AiTwinChat
         isOpen={isAiTwinOpen}
         onToggle={() => setIsAiTwinOpen((prev) => !prev)}

@@ -125,8 +125,8 @@ export const InteractiveMindMap: React.FC<InteractiveMindMapProps> = ({ onAskAiT
     <div className="space-y-8">
       {/* 1. Interactive SVG Mind Map & Inspector Grid */}
       <div className="theme-card cyber-glow-card hud-reticle rounded-2xl p-4 sm:p-6 lg:p-7">
-        <div className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-start gap-3">
+        <div className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-5 xl:flex-row xl:items-center xl:justify-between">
+          <div className="flex items-start gap-3 shrink-0">
             <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--accent)]">
               <Cpu className="h-5 w-5" />
             </div>
@@ -140,11 +140,11 @@ export const InteractiveMindMap: React.FC<InteractiveMindMapProps> = ({ onAskAiT
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 min-w-0 max-w-full">
             <div
               role="tablist"
               aria-label="Filter mind map domains"
-              className="flex flex-wrap gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-1"
+              className="flex flex-nowrap items-center gap-1 overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-1 max-w-full"
             >
               {DOMAIN_FILTERS.map((item) => {
                 const active = domainFilter === item.id;
@@ -155,7 +155,7 @@ export const InteractiveMindMap: React.FC<InteractiveMindMapProps> = ({ onAskAiT
                     role="tab"
                     aria-selected={active}
                     onClick={() => handleFilterChange(item.id)}
-                    className={`rounded-lg px-3 py-1.5 font-mono text-xs font-medium transition-all whitespace-nowrap shrink-0 ${
+                    className={`rounded-lg px-2.5 py-1.5 font-mono text-[11px] font-medium transition-all whitespace-nowrap shrink-0 sm:px-3 sm:text-xs ${
                       active
                         ? 'hud-pill-active font-semibold'
                         : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'

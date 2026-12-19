@@ -27,7 +27,7 @@
   --bg-code: rgba(234, 244, 255, 0.88);
   --text-primary: #07142B;
   --text-secondary: #1E3354;
-  --text-muted: #425B80;
+  --text-muted: #354D70;
   --border-subtle: rgba(0, 153, 214, 0.32);
   --border-strong: rgba(79, 70, 229, 0.52);
   --accent: #0095D9;
@@ -72,7 +72,7 @@
   --bg-code: rgba(6, 15, 34, 0.84);
   --text-primary: #F8FAFC;
   --text-secondary: #D4E2F4;
-  --text-muted: #93A8C7;
+  --text-muted: #9DB2D0;
   --border-subtle: rgba(0, 229, 255, 0.34);
   --border-strong: rgba(129, 140, 248, 0.6);
   --accent: #00E5FF;
@@ -117,7 +117,7 @@
   --bg-code: rgba(5, 8, 22, 0.84);
   --text-primary: #F8FAFC;
   --text-secondary: #DCE4F7;
-  --text-muted: #9AA9C8;
+  --text-muted: #A4B3D1;
   --border-subtle: rgba(0, 240, 255, 0.38);
   --border-strong: rgba(236, 55, 255, 0.68);
   --accent: #00F0FF;
@@ -313,6 +313,12 @@
 .hud-reticle::before {
   top: 7px;
   left: 7px;
+  right: auto;
+  bottom: auto;
+  width: 14px;
+  height: 14px;
+  background: none;
+  transform: none;
   border-top: 2px solid var(--reticle-a);
   border-left: 2px solid var(--reticle-a);
   border-top-left-radius: 4px;
@@ -322,6 +328,10 @@
 .hud-reticle::after {
   bottom: 7px;
   right: 7px;
+  top: auto;
+  left: auto;
+  width: 14px;
+  height: 14px;
   border-bottom: 2px solid var(--reticle-b);
   border-right: 2px solid var(--reticle-b);
   border-bottom-right-radius: 4px;
@@ -333,7 +343,7 @@
   overflow: hidden;
 }
 
-.holo-sheen::before {
+.holo-sheen:not(.hud-reticle)::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -349,8 +359,21 @@
   transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.holo-sheen:hover::before {
+.holo-sheen:not(.hud-reticle):hover::before {
   transform: translateX(125%);
+}
+
+.hud-reticle.holo-sheen::before,
+.hud-reticle.holo-sheen:hover::before {
+  top: 7px;
+  left: 7px;
+  right: auto;
+  bottom: auto;
+  width: 14px;
+  height: 14px;
+  background: none;
+  transform: none;
+  transition: none;
 }
 
 @keyframes cyberGridScroll {
@@ -473,6 +496,71 @@
   animation: neuralCorePulse 4s ease-in-out infinite;
 }
 
+@keyframes mfePacketFlow {
+  0% {
+    stroke-dashoffset: 48;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.mfe-packet-line {
+  stroke-dasharray: 6 10;
+  animation: mfePacketFlow 1.8s linear infinite;
+}
+
+.mfe-packet-line-slow {
+  stroke-dasharray: 5 12;
+  animation: mfePacketFlow 2.6s linear infinite;
+}
+
+/* Explicit High-Contrast Mode Overrides */
+[data-high-contrast="true"][data-theme="light"] {
+  --bg-canvas: #FFFFFF;
+  --bg-canvas-alt: #F1F5F9;
+  --bg-surface: #FFFFFF;
+  --bg-surface-solid: #FFFFFF;
+  --bg-surface-muted: #F1F5F9;
+  --text-primary: #000000;
+  --text-secondary: #0F172A;
+  --text-muted: #1E293B;
+  --border-subtle: #0F172A;
+  --border-strong: #000000;
+  --accent: #004E8C;
+  --accent-secondary: #4C1D95;
+  --metric-accent: #045D41;
+}
+
+[data-high-contrast="true"][data-theme="dark"],
+[data-high-contrast="true"][data-theme="cyber"] {
+  --bg-canvas: #000000;
+  --bg-canvas-alt: #050814;
+  --bg-surface: #070B1A;
+  --bg-surface-solid: #070B1A;
+  --bg-surface-muted: #0F172A;
+  --text-primary: #FFFFFF;
+  --text-secondary: #F1F5F9;
+  --text-muted: #CBD5E1;
+  --border-subtle: #7DF9FF;
+  --border-strong: #FFFFFF;
+  --accent: #7DF9FF;
+  --accent-secondary: #F5D0FE;
+  --metric-accent: #6EE7B7;
+}
+
+/* Explicit Reduced-Motion Toggle */
+[data-reduced-motion="true"] {
+  scroll-behavior: auto !important;
+}
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -486,6 +574,8 @@
   .orbit-ring-reverse,
   .counter-orbit-slow,
   .neural-core-pulse,
+  .mfe-packet-line,
+  .mfe-packet-line-slow,
   .group\/badge:hover .lanyard-swing {
     animation: none !important;
   }
@@ -495,9 +585,24 @@
 }
 
 @media print {
+  @page {
+    margin: 14mm;
+  }
   body {
     background: #FFFFFF !important;
     color: #0F172A !important;
+  }
+  .theme-card,
+  .theme-surface-muted {
+    background: #FFFFFF !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    border-color: #CBD5E1 !important;
+    break-inside: avoid;
+  }
+  .hud-reticle::before,
+  .hud-reticle::after {
+    display: none !important;
   }
   .print-hide {
     display: none !important;

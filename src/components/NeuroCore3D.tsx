@@ -21,37 +21,37 @@ const NEURAL_SPEC_NODES: NeuralSpecNode[] = [
   {
     id: 'angular',
     label: 'Angular',
-    short: 'NG 2–21 // SIGNALS',
+    short: 'Angular 2–21 · Signals',
     metric: '10+ Years Mastery',
     detail: 'Signals, standalone components & reactive enterprise SPAs',
-    hex: 0x00f0ff,
-    textClass: 'text-[#00F0FF]',
-    ringClass: 'border-[#00F0FF] bg-cyan-500/20 text-white shadow-[0_0_16px_rgba(0,240,255,0.4)]',
+    hex: 0x00cfff,
+    textClass: 'text-[#00CFFF]',
+    ringClass: 'border-[#00CFFF] bg-cyan-500/20 text-white shadow-[0_0_16px_rgba(0,207,255,0.4)]',
   },
   {
     id: 'typescript',
     label: 'TypeScript',
-    short: 'TS 5 // STRICT CORE',
+    short: 'TypeScript 5 · Strict Core',
     metric: 'Strict Architecture',
     detail: 'End-to-end type safety across banking & aviation monorepos',
-    hex: 0xb026ff,
-    textClass: 'text-purple-300',
-    ringClass: 'border-[#B026FF] bg-purple-500/20 text-white shadow-[0_0_16px_rgba(176,38,255,0.4)]',
+    hex: 0x818cf8,
+    textClass: 'text-indigo-300',
+    ringClass: 'border-[#818CF8] bg-indigo-500/20 text-white shadow-[0_0_16px_rgba(129,140,248,0.4)]',
   },
   {
     id: 'nx',
     label: 'Nx',
-    short: 'NX // FEDERATION',
+    short: 'Nx · Module Federation',
     metric: '+60% Performance',
     detail: 'Micro-frontends, shared UI packages & cached CI builds',
-    hex: 0x00ff9d,
-    textClass: 'text-[#00FF9D]',
-    ringClass: 'border-[#00FF9D] bg-emerald-500/20 text-white shadow-[0_0_16px_rgba(0,255,157,0.4)]',
+    hex: 0x10b981,
+    textClass: 'text-[#10B981]',
+    ringClass: 'border-[#10B981] bg-emerald-500/20 text-white shadow-[0_0_16px_rgba(16,185,129,0.4)]',
   },
   {
     id: 'ai',
     label: 'AI',
-    short: 'NEURO // COPILOT',
+    short: 'AI · Copilot SDLC',
     metric: 'Copilot & Agents',
     detail: 'Prompt-driven refactoring, code reuse & automated test authoring',
     hex: 0x38bdf8,
@@ -114,15 +114,18 @@ export const NeuroCore3D: React.FC = () => {
     const width = Math.max(container.clientWidth, 260);
     const height = Math.max(container.clientHeight, 220);
 
+    const isLight = theme === 'light';
+    const isCyber = theme === 'cyber';
+
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x070d20, 0.06);
+    scene.fog = new THREE.FogExp2(isLight ? 0xeaf4ff : isCyber ? 0x030712 : 0x07111f, 0.055);
 
     const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 60);
     camera.position.set(0, 0.4, 5.1);
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = isLight ? 1.05 : 1.15;
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
     container.appendChild(renderer.domElement);
@@ -135,23 +138,31 @@ export const NeuroCore3D: React.FC = () => {
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.06;
-    controls.enableZoom = false; // preserve smooth page scrolling
+    controls.enableZoom = false;
     controls.enablePan = false;
     controls.autoRotate = !prefersReducedMotion && !isSoftwareGl;
-    controls.autoRotateSpeed = 1.25;
+    controls.autoRotateSpeed = 1.2;
 
-    const hemi = new THREE.HemisphereLight(0x00f0ff, 0x1e1b4b, 1.1);
+    const hemi = new THREE.HemisphereLight(
+      isLight ? 0x0891b2 : 0x00e5ff,
+      isLight ? 0xdbeafe : 0x1e1b4b,
+      isLight ? 1.55 : 1.1
+    );
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
+    const keyLight = new THREE.DirectionalLight(0xffffff, isLight ? 2.1 : 1.8);
     keyLight.position.set(4, 5, 5);
     scene.add(keyLight);
 
-    const accentPoint = new THREE.PointLight(0x00f0ff, 5.5, 16);
+    const accentPoint = new THREE.PointLight(isLight ? 0x0284c7 : 0x00f0ff, isLight ? 3.5 : 5.5, 16);
     accentPoint.position.set(-2.5, 1.6, 2.8);
     scene.add(accentPoint);
 
-    const purplePoint = new THREE.PointLight(0xb026ff, 4.5, 16);
+    const purplePoint = new THREE.PointLight(
+      isLight ? 0x6366f1 : isCyber ? 0xec37ff : 0x818cf8,
+      isLight ? 3.0 : 4.6,
+      16
+    );
     purplePoint.position.set(2.5, -1.6, -2.0);
     scene.add(purplePoint);
 
@@ -162,11 +173,11 @@ export const NeuroCore3D: React.FC = () => {
     // 1. Inner Quantum Kernel
     const kernelGeo = new THREE.OctahedronGeometry(0.66, 1);
     const kernelMat = new THREE.MeshStandardMaterial({
-      color: 0x0b1530,
+      color: isLight ? 0x0f172a : 0x0b1530,
       emissive: activeHexRef.current,
-      emissiveIntensity: 0.95,
-      metalness: 0.78,
-      roughness: 0.18,
+      emissiveIntensity: isLight ? 0.55 : 0.95,
+      metalness: isLight ? 0.55 : 0.78,
+      roughness: isLight ? 0.28 : 0.18,
     });
     const kernelMesh = new THREE.Mesh(kernelGeo, kernelMat);
     coreGroup.add(kernelMesh);
@@ -176,20 +187,24 @@ export const NeuroCore3D: React.FC = () => {
     const cageGeo = new THREE.IcosahedronGeometry(1.18, 1);
     const cageEdges = new THREE.EdgesGeometry(cageGeo, 1);
     const cageMat = new THREE.LineBasicMaterial({
-      color: 0x00f0ff,
+      color: isLight ? 0x0891b2 : 0x00f0ff,
       transparent: true,
-      opacity: 0.58,
+      opacity: isLight ? 0.62 : 0.58,
     });
     const cageLines = new THREE.LineSegments(cageEdges, cageMat);
     coreGroup.add(cageLines);
     disposables.push(cageGeo, cageEdges, cageMat);
 
-    // 3. Three Tilted Neon Gyro Rings
+    // 3. Three Tilted Gyro Rings
+    const ring1Color = isLight ? 0x0891b2 : 0x00f0ff;
+    const ring2Color = isLight ? 0x4f46e5 : isCyber ? 0xec37ff : 0x818cf8;
+    const ring3Color = isLight ? 0x059669 : 0x10b981;
+
     const ring1Geo = new THREE.TorusGeometry(1.52, 0.022, 12, 72);
     const ring1Mat = new THREE.MeshStandardMaterial({
-      color: 0x00f0ff,
-      emissive: 0x00f0ff,
-      emissiveIntensity: 0.9,
+      color: ring1Color,
+      emissive: ring1Color,
+      emissiveIntensity: isLight ? 0.35 : 0.9,
       metalness: 0.35,
       roughness: 0.3,
     });
@@ -199,9 +214,9 @@ export const NeuroCore3D: React.FC = () => {
 
     const ring2Geo = new THREE.TorusGeometry(1.74, 0.018, 12, 72);
     const ring2Mat = new THREE.MeshStandardMaterial({
-      color: 0xb026ff,
-      emissive: 0xb026ff,
-      emissiveIntensity: 0.95,
+      color: ring2Color,
+      emissive: ring2Color,
+      emissiveIntensity: isLight ? 0.38 : 0.95,
       metalness: 0.35,
       roughness: 0.3,
     });
@@ -211,9 +226,9 @@ export const NeuroCore3D: React.FC = () => {
 
     const ring3Geo = new THREE.TorusGeometry(1.94, 0.014, 10, 72);
     const ring3Mat = new THREE.MeshStandardMaterial({
-      color: 0x00ff9d,
-      emissive: 0x00ff9d,
-      emissiveIntensity: 0.85,
+      color: ring3Color,
+      emissive: ring3Color,
+      emissiveIntensity: isLight ? 0.35 : 0.85,
       metalness: 0.3,
       roughness: 0.35,
     });
@@ -264,7 +279,11 @@ export const NeuroCore3D: React.FC = () => {
     const particleCount = 140;
     const pPositions = new Float32Array(particleCount * 3);
     const pColors = new Float32Array(particleCount * 3);
-    const palette = [new THREE.Color(0x00f0ff), new THREE.Color(0xb026ff), new THREE.Color(0x00ff9d)];
+    const palette = isLight
+      ? [new THREE.Color(0x0891b2), new THREE.Color(0x4f46e5), new THREE.Color(0x059669)]
+      : isCyber
+        ? [new THREE.Color(0x00f0ff), new THREE.Color(0xec37ff), new THREE.Color(0x10b981)]
+        : [new THREE.Color(0x00cfff), new THREE.Color(0x818cf8), new THREE.Color(0x34d399)];
     for (let i = 0; i < particleCount; i += 1) {
       const r = 1.6 + Math.random() * 1.4;
       const theta = Math.random() * Math.PI * 2;
@@ -382,7 +401,7 @@ export const NeuroCore3D: React.FC = () => {
         container.removeChild(renderer.domElement);
       }
     };
-  }, [webglFailed]);
+  }, [webglFailed, theme]);
 
   if (webglFailed) {
     return <HolographicNeuralCore />;
@@ -390,19 +409,29 @@ export const NeuroCore3D: React.FC = () => {
 
   return (
     <div className="w-full">
-      {/* Unobstructed 3D WebGL Neural Core Viewport */}
+      {/* Unobstructed 3D WebGL Neural Core Viewport synced to Active Theme */}
       <div
-        className={`hud-reticle relative overflow-hidden rounded-xl border border-[var(--border-strong)] ${
-          theme === 'light' ? 'bg-[#07111F]' : 'bg-[#050a18]'
+        className={`hud-reticle relative overflow-hidden rounded-xl border border-[var(--border-strong)] transition-colors duration-300 ${
+          theme === 'light'
+            ? 'bg-gradient-to-br from-[#F0F7FF] via-[#E4F0FF] to-[#E6ECFF]'
+            : theme === 'cyber'
+              ? 'bg-gradient-to-br from-[#02040D] via-[#070B22] to-[#120623]'
+              : 'bg-[#050a18]'
         }`}
       >
-        <div className="flex items-center justify-between border-b border-cyan-500/20 bg-slate-950/90 px-3 py-1.5 font-mono text-[10px]">
-          <span className="inline-flex items-center gap-1.5 text-[#34D399]">
+        <div
+          className={`flex items-center justify-between border-b px-3 py-1.5 font-mono text-[10px] ${
+            theme === 'light'
+              ? 'border-sky-300/60 bg-white/75 text-slate-700'
+              : 'border-cyan-500/20 bg-slate-950/85 text-slate-300'
+          }`}
+        >
+          <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--metric-accent)]">
             <Cpu className="h-3 w-3" />
             <span>Interactive 3D Architecture Core</span>
           </span>
-          <span className="inline-flex items-center gap-1 text-slate-300">
-            <Rotate3d className="h-3 w-3 text-[#00CFFF]" />
+          <span className="inline-flex items-center gap-1">
+            <Rotate3d className="h-3 w-3 text-[var(--accent)]" />
             <span>Drag to Orbit</span>
           </span>
         </div>

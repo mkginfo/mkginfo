@@ -1880,3 +1880,47 @@ export function analyzeRoleFit(rawInput: string): RoleFitAnalysis {
       : 'High hands-on architectural alignment across modern Angular/Nx systems, automated QA, accessible UI, and AI-assisted delivery.',
   };
 }
+
+export interface InterviewQaItem {
+  id: string;
+  category: 'Architecture' | 'Leadership' | 'AI Workflow' | 'Quality & 3D';
+  question: string;
+  executiveBrief: string;
+  proofMetric: string;
+}
+
+export const INTERVIEW_QA_BANK: InterviewQaItem[] = [
+  {
+    id: 'qa-nx-banking',
+    category: 'Architecture',
+    question: 'How does Mohit structure Nx monorepos and micro-frontends for large banking teams?',
+    executiveBrief:
+      'Enforces strict Nx library boundaries (feature, data-access, UI, util), shared Signal-based state contracts, and federated module boundaries so independent squads ship safely without circular coupling.',
+    proofMetric: '+35% team productivity & +60% runtime performance lift',
+  },
+  {
+    id: 'qa-leadership-coe',
+    category: 'Leadership',
+    question: 'What is Mohit’s approach to mentoring engineers and running PR governance?',
+    executiveBrief:
+      'Combines constructive architecture reviews, documented ADRs, and pairing with Product, UX, and QA stakeholders—built on 4+ years in UX Centers of Excellence and Technical Lead roles.',
+    proofMetric: '+40% stakeholder satisfaction · Dell Champion Award',
+  },
+  {
+    id: 'qa-ai-sdlc',
+    category: 'AI Workflow',
+    question: 'How does Mohit apply GitHub Copilot and AI safely in regulated enterprise environments?',
+    executiveBrief:
+      'Uses structured prompt templates for boilerplate, Signal refactors, and Playwright specs while keeping strict human ownership over security boundaries, PII scrubbing, WCAG compliance, and architecture.',
+    proofMetric: 'Active daily Copilot SDLC workflow · Zero blind AI merges',
+  },
+  {
+    id: 'qa-a11y-testing',
+    category: 'Quality & 3D',
+    question: 'How does Mohit balance WCAG 2.2 accessibility, test coverage, and complex UI like 3D WebGL?',
+    executiveBrief:
+      'Builds semantic ARIA primitives directly into reusable design systems, backs critical onboarding flows with Playwright & Cucumber BDD, and tunes Three.js WebGL scenes for field tablet responsiveness.',
+    proofMetric: '-75% regression testing time · 4+ yrs WebGL aviation apps',
+  },
+];
+

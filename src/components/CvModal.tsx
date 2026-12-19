@@ -270,15 +270,7 @@ export const CvModal: React.FC<CvModalProps> = ({
 
   const handlePrint = async (e?: React.MouseEvent) => {
     if (e) e.preventDefault();
-    // 1. Download official print-ready PDF so the file is guaranteed saved
     await handleDownloadPdf();
-
-    // 2. Also attempt window.print() if supported by browser/frame
-    try {
-      window.print();
-    } catch {
-      // Gracefully handled if browser sandbox restricts print dialog in iframe
-    }
   };
 
   const handleZoomIn = () => setZoomLevel((z) => Math.min(z + 20, 160));

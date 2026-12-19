@@ -44,7 +44,7 @@ const ORBIT_NODES: OrbitNode[] = [
   {
     id: 'ai',
     label: 'AI',
-    short: 'AI // DX',
+    short: 'AI · DX',
     metric: 'Copilot & Agents',
     detail: 'Prompt-driven refactoring, code reuse & automated test authoring',
     colorClass: 'border-[var(--accent)] text-[var(--accent)] shadow-[0_0_20px_var(--glow-primary)]',
